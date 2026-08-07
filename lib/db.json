@@ -1,0 +1,268 @@
+{
+  "profiles": [
+    {
+      "id": "mock-admin-id",
+      "email": "admin@unboxingsociety.com",
+      "role": "admin",
+      "full_name": "Admin",
+      "phone": "+91 87964 59447",
+      "is_active": true,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "customer-1",
+      "email": "priya@gmail.com",
+      "role": "customer",
+      "full_name": "Priya Sharma",
+      "phone": "+91 99999 88888",
+      "is_active": true,
+      "created_at": "2026-06-26T12:00:00Z"
+    },
+    {
+      "id": "customer-2",
+      "email": "rahul@gmail.com",
+      "role": "customer",
+      "full_name": "Rahul Verma",
+      "phone": "+91 99999 77777",
+      "is_active": true,
+      "created_at": "2026-06-26T15:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "soft-toys",
+      "name": "Soft Toys",
+      "slug": "soft-toys",
+      "description": "Huggable teddy bears, bunnies and plushies for every little one",
+      "image_url": "/image.png",
+      "count": "32 toys",
+      "is_active": true,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "educational-toys",
+      "name": "Educational Toys",
+      "slug": "educational-toys",
+      "description": "Fun learning kits that build curiosity and early skills",
+      "image_url": "/image.png",
+      "count": "27 toys",
+      "is_active": true,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "building-blocks",
+      "name": "Building Blocks",
+      "slug": "building-blocks",
+      "description": "Stackable blocks and construction sets to spark imagination",
+      "image_url": "/image.png",
+      "count": "18 toys",
+      "is_active": true,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "stem-toys",
+      "name": "STEM Toys",
+      "slug": "stem-toys",
+      "description": "Hands-on science, tech and engineering kits for curious minds",
+      "image_url": "/image.png",
+      "count": "14 toys",
+      "is_active": true,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "remote-control",
+      "name": "Remote Control",
+      "slug": "remote-control",
+      "description": "Fast RC cars, drones and battery-powered adventure toys",
+      "image_url": "/image.png",
+      "count": "12 toys",
+      "is_active": true,
+      "created_at": "2026-06-30T15:00:00Z"
+    },
+    {
+      "id": "baby-toys",
+      "name": "Baby Toys",
+      "slug": "baby-toys",
+      "description": "Soft rattles, teethers and sensory toys for the youngest little ones",
+      "image_url": "/image.png",
+      "count": "10 toys",
+      "is_active": true,
+      "created_at": "2026-06-30T15:00:00Z"
+    },
+    {
+      "id": "outdoor-toys",
+      "name": "Outdoor Toys",
+      "slug": "outdoor-toys",
+      "description": "Active play toys built for the park, garden and backyard",
+      "image_url": "/image.png",
+      "count": "9 toys",
+      "is_active": true,
+      "created_at": "2026-06-30T15:00:00Z"
+    },
+    {
+      "id": "pretend-play",
+      "name": "Pretend Play",
+      "slug": "pretend-play",
+      "description": "Dolls, kitchen sets and role-play toys for imaginative fun",
+      "image_url": "/image.png",
+      "count": "15 toys",
+      "is_active": true,
+      "created_at": "2026-06-30T15:00:00Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "name": "Breathing Teddy Bear",
+      "slug": "breathing-teddy-bear",
+      "category_id": "soft-toys",
+      "price": 999,
+      "oldPrice": 1699,
+      "image_url": "/image.png",
+      "badge": "Bestseller",
+      "rating": 4.8,
+      "is_active": true,
+      "is_featured": true,
+      "description": "A soft, cuddly teddy bear with a gentle breathing motion that comforts little ones to sleep.",
+      "short_description": "Breathing teddy bear for comfort and sleep",
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "p2",
+      "name": "Remote Control Car",
+      "slug": "remote-control-car",
+      "category_id": "remote-control",
+      "price": 899,
+      "oldPrice": 1399,
+      "image_url": "/image.png",
+      "badge": "New",
+      "rating": 4.7,
+      "is_active": true,
+      "is_featured": true,
+      "description": "A fast, durable remote control car built for hours of indoor and outdoor play.",
+      "short_description": "Fast and durable RC car",
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "p3",
+      "name": "Dancing Bunny",
+      "slug": "dancing-bunny",
+      "category_id": "soft-toys",
+      "price": 799,
+      "image_url": "/image.png",
+      "badge": "Hot",
+      "rating": 4.8,
+      "is_active": true,
+      "is_featured": true,
+      "description": "A playful dancing bunny that sings and moves — a delight for toddlers.",
+      "short_description": "Musical dancing bunny toy",
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "p4",
+      "name": "Rainbow Stacking Toy",
+      "slug": "rainbow-stacking-toy",
+      "category_id": "educational-toys",
+      "price": 599,
+      "oldPrice": 799,
+      "image_url": "/image.png",
+      "badge": "Premium",
+      "rating": 4.9,
+      "is_active": true,
+      "is_featured": true,
+      "description": "A colourful stacking toy that helps toddlers build early motor and sorting skills.",
+      "short_description": "Educational rainbow stacking toy",
+      "created_at": "2026-06-25T14:34:14Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "order-1",
+      "order_number": "10001",
+      "total_amount": 3299,
+      "order_status": "processing",
+      "payment_status": "paid",
+      "created_at": "2026-06-27T10:00:00Z"
+    },
+    {
+      "id": "order-2",
+      "order_number": "10002",
+      "total_amount": 1498,
+      "order_status": "cancelled",
+      "payment_status": "pending",
+      "created_at": "2026-06-27T12:00:00Z",
+      "cancelled_at": "2026-06-27T18:42:42.330Z"
+    }
+  ],
+  "reviews": [],
+  "inquiries": [],
+  "hero_slides": [
+    {
+      "id": "slide-1",
+      "image_url": "/image.png",
+      "title": "Unboxing Society",
+      "subtitle": "India's Most Loved Toy Store",
+      "button_text": "Shop Now",
+      "button_link": "/shop",
+      "text_mode": "global",
+      "is_active": true,
+      "display_order": 0,
+      "created_at": "2026-06-25T14:34:14Z"
+    },
+    {
+      "id": "slide-2",
+      "image_url": "/image.png",
+      "title": "",
+      "subtitle": "",
+      "button_text": "",
+      "button_link": "",
+      "text_mode": "global",
+      "is_active": true,
+      "display_order": 1,
+      "created_at": "2026-06-25T14:34:14Z"
+    }
+  ],
+  "coupons": [
+    {
+      "id": "c1",
+      "code": "PREP50",
+      "type": "flat",
+      "value": 50,
+      "min_purchase": 499,
+      "is_active": true,
+      "created_at": "2026-06-27T18:00:00Z"
+    },
+    {
+      "id": "c2",
+      "code": "PREP100",
+      "type": "flat",
+      "value": 100,
+      "min_purchase": 999,
+      "is_active": true,
+      "created_at": "2026-06-27T18:00:00Z"
+    },
+    {
+      "id": "c3",
+      "code": "PREP150",
+      "type": "flat",
+      "value": 150,
+      "min_purchase": 1499,
+      "is_active": true,
+      "created_at": "2026-06-27T18:00:00Z"
+    }
+  ],
+  "settings": {
+    "announcements": [
+      {
+        "id": "ann-1",
+        "text": "🎁 BUY 2 GET 1 FREE | EXTRA ₹150 OFF ON PREPAID ORDERS | FREE SHIPPING ABOVE ₹999",
+        "is_active": true
+      }
+    ],
+    "faqs": [],
+    "shipping": {
+      "flat_rate": 99,
+      "free_threshold": 999
+    }
+  }
+}
