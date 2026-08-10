@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 export const metadata = {
-  title: 'Terms & Conditions | Unboxing Society',
+  title: 'Terms & Conditions | Unbox Society',
 }
 
 export default function TermsConditions() {
@@ -18,7 +18,7 @@ export default function TermsConditions() {
           <p>Last updated: {new Date().toLocaleDateString('en-IN')}</p>
           
           <p>
-            Welcome to Unboxing Society. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
+            Welcome to Unbox Society. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
           </p>
 
           <h3 className="font-display font-semibold text-xl text-ink mt-8 mb-4">1. Online Store Terms</h3>

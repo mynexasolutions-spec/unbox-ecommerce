@@ -20,6 +20,7 @@ import {
   Truck,
   Tag,
   X,
+  Flame,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAdminSidebar } from '@/context/AdminSidebarContext'
@@ -33,6 +34,7 @@ const navItems = [
   { label: 'Reviews', href: '/admin/reviews', icon: Star },
   { label: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
   { label: 'Hero Slides', href: '/admin/hero-slides', icon: Image },
+  { label: 'Featured Product', href: '/admin/featured-product', icon: Flame },
   { label: 'Home Banner', href: '/admin/home-banner', icon: Images },
   { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
   { label: 'Global FAQs', href: '/admin/settings/faqs', icon: Settings },
@@ -71,7 +73,7 @@ export default function AdminSidebar() {
           {!collapsed && (
             <div className="overflow-hidden flex-1">
               <p className="text-ink font-semibold text-sm leading-tight truncate">
-                Unboxing Society
+                Unbox Society
               </p>
               <p className="text-ink/50 text-xs truncate">Admin Panel</p>
             </div>

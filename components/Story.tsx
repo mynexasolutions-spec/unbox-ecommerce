@@ -14,10 +14,10 @@ export default function Story() {
               </div>
               <div className="absolute -bottom-2 md:-bottom-8 -left-4 md:-left-8 bg-white rounded-2xl shadow-card px-5 py-4 max-w-[200px] border border-cream-line">
                 <p className="font-display font-bold text-2xl text-emerald leading-none">
-                  50,000+
+                  Curated
                 </p>
                 <p className="text-xs text-ink/60 font-medium mt-1">
-                  Happy little customers
+                  For fun & gifting
                 </p>
               </div>
             </div>
@@ -39,18 +39,17 @@ export default function Story() {
             </Reveal>
             <Reveal delay={2}>
               <p className="section-sub mt-5 max-w-[520px] mx-auto">
-                Unboxing Society started with a simple idea: every toy a child opens
-                should feel like a tiny celebration. We hand-pick soft toys,
-                educational kits, building blocks and STEM toys that are safe,
-                durable and genuinely fun — tested for non-toxic, BPA-free
-                materials before they ever reach your doorstep.
+                Unbox Society started with a simple idea: opening something new
+                should feel like a tiny celebration, whether it's for you or
+                someone you love. We hand-pick fun finds, desk buddies, plushies
+                and gifts that are genuinely fun, well-made and worth unboxing.
               </p>
             </Reveal>
             <Reveal delay={3}>
               <p className="section-sub mt-4 max-w-[520px] mx-auto">
                 We pack and dispatch every order with care, and we stand behind
-                every toy we sell — because watching a child light up when they
-                unbox something new is exactly why we do this.
+                everything we sell — because that little rush when you unbox
+                something new is exactly why we do this.
               </p>
             </Reveal>
             <Reveal delay={4} className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-4 w-full">
@@ -59,7 +58,7 @@ export default function Story() {
                   200+
                 </p>
                 <p className="text-xs text-ink/60 font-medium mt-0.5">
-                  Toys in our collection
+                  Products in our collection
                 </p>
               </div>
               <div className="flex flex-col items-center">
@@ -72,10 +71,10 @@ export default function Story() {
               </div>
               <div className="flex flex-col items-center">
                 <p className="font-display font-bold text-2xl text-emerald">
-                  50,000+
+                  Handpicked
                 </p>
                 <p className="text-xs text-ink/60 font-medium mt-0.5">
-                  Happy parents
+                  With care
                 </p>
               </div>
             </Reveal>

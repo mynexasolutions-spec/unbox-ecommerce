@@ -150,8 +150,8 @@ export async function sendEmailOtp(
   }
 
   const brevoApiKey = process.env.BREVO_API_KEY
-  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'noreply@unboxingsociety.com'
-  const senderName = process.env.BREVO_SENDER_NAME || 'Unboxing Society'
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'noreply@unboxsociety.com'
+  const senderName = process.env.BREVO_SENDER_NAME || 'Unbox Society'
 
   if (!brevoApiKey) {
     console.log(`[DEV MODE OTP] Email: ${email}, OTP: ${otp}`)
@@ -169,12 +169,12 @@ export async function sendEmailOtp(
       body: JSON.stringify({
         sender: { name: senderName, email: senderEmail },
         to: [{ email }],
-        subject: 'Your Verification Code - Unboxing Society',
+        subject: 'Your Verification Code - Unbox Society',
         htmlContent: `
           <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px; border: 1px solid #FFE0E6; border-radius: 24px; background-color: #FFFBF7; text-align: center; box-shadow: 0 4px 20px rgba(45,52,54,0.025);">
             <!-- Logo Header -->
             <div style="margin-bottom: 24px;">
-              <h1 style="color: #FF6B81; font-size: 26px; font-weight: bold; letter-spacing: 2px; margin: 0; font-family: Georgia, serif;">UNBOXING SOCIETY</h1>
+              <h1 style="color: #FF6B81; font-size: 26px; font-weight: bold; letter-spacing: 2px; margin: 0; font-family: Georgia, serif;">unbox SOCIETY</h1>
             </div>
 
             <hr style="border: 0; border-top: 1px solid #FFE0E6; margin: 24px 0;" />
@@ -202,7 +202,7 @@ export async function sendEmailOtp(
 
             <!-- Footer -->
             <p style="color: #E8A33D; opacity: 0.8; font-size: 11px; margin: 0;">
-              &copy; ${new Date().getFullYear()} Unboxing Society. All rights reserved.
+              &copy; ${new Date().getFullYear()} Unbox Society. All rights reserved.
             </p>
           </div>
         `
@@ -402,7 +402,7 @@ export async function adminLogin(
     return { error: 'Email and password are required' }
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@unboxingsociety.com'
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@unboxsociety.com'
   const adminPassword = process.env.ADMIN_PASSWORD || 'GmC6BfKfeCgH5!7'
 
   let signInRes = await supabase.auth.signInWithPassword({

@@ -1,10 +1,30 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { navLinks, SITE } from "@/lib/data";
+import { createClient } from "@/lib/supabase/client";
 import { Facebook, Instagram, Youtube, Send, ShieldCheck } from "lucide-react";
 
+type FooterCategory = { id: string; name: string };
+
 export default function Footer() {
+  const [categories, setCategories] = useState<FooterCategory[]>([]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+
+    supabase
+      .from("categories")
+      .select("id, name")
+      .eq("is_active", true)
+      .then(({ data }: { data: FooterCategory[] | null }) => {
+        setCategories((data || []).slice(0, 5));
+      })
+      .catch(() => setCategories([]));
+  }, []);
+
   return (
     <footer className="bg-[#1e272e] text-[#d2dae2] pt-14 pb-6 px-5 md:px-[8%]">
       <div className="max-w-wrap mx-auto">
@@ -14,17 +34,17 @@ export default function Footer() {
             <div className="flex items-center gap-2.5 mb-4">
               <Image
                 src="/logo-light.webp"
-                alt="Unboxing Society logo"
+                alt="Unbox Society logo"
                 width={44}
                 height={44}
                 className="h-11 w-11 object-contain"
               />
               <span className="font-display font-bold text-lg">
-                <span className="text-emerald">Unboxing</span> Society
+                <span className="text-emerald">Unbox</span> Society
               </span>
             </div>
             <p className="text-[#808e9b] text-sm leading-relaxed max-w-xs mb-4">
-              India's most loved toy store providing safe, educational, and joyful toys designed to bring smiles to every child's face.
+              Fun finds, giftable surprises & things worth unboxing.
             </p>
             <div className="flex gap-3">
               {[Facebook, Instagram, Youtube].map((Icon, i) => (
@@ -67,11 +87,18 @@ export default function Footer() {
           <div>
             <h4 className="text-white text-[15px] font-semibold tracking-wide uppercase mb-4">Categories</h4>
             <ul className="space-y-2.5">
-              <li><a href="/shop?category=soft-toys" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">Soft Toys &amp; Plushies</a></li>
-              <li><a href="/shop?category=remote-control" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">Remote Control Toys</a></li>
-              <li><a href="/shop?category=educational-toys" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">Educational Toys</a></li>
-              <li><a href="/shop?category=pretend-play" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">Pretend Play</a></li>
-              <li><a href="/shop" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">New Arrivals</a></li>
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <a href={`/shop?category=${cat.id}`} className="text-[#808e9b] text-sm hover:text-emerald transition-colors">
+                    {cat.name}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="/shop" className="text-[#808e9b] text-sm hover:text-emerald transition-colors">
+                  {categories.length > 0 ? "View All Products" : "Shop All"}
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -109,7 +136,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#808e9b]">
-          <p>&copy; {new Date().getFullYear()} Unboxing Society. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Unbox Society. All rights reserved.</p>
           <div className="flex items-center gap-3 text-lg">
             <ShieldCheck className="w-5 h-5" />
             <span className="text-[11px]">100% Secure Payments</span>

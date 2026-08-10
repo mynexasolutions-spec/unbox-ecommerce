@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
             </div>
             <h1 className="text-2xl font-bold text-ink">Admin Dashboard</h1>
             <p className="text-ink/60 mt-1 text-sm">
-              Unboxing Society — Management Portal
+              Unbox Society — Management Portal
             </p>
           </div>
  
@@ -60,7 +60,7 @@ export default function AdminLoginPage() {
                 type="email"
                 autoComplete="email"
                 required
-                placeholder="admin@unboxingsociety.com"
+                placeholder="admin@unboxsociety.com"
                 className="w-full px-4 py-2.5 rounded-xl border border-[#E6DAC4] bg-white text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-teal-700/40 focus:border-teal-700 transition-all duration-200"
               />
             </div>

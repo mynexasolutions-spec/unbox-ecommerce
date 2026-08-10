@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { SITE } from "@/lib/data";
-import { ShieldCheck, Award, Heart, Truck, RotateCcw, Lock, Headphones, ShieldCheck as ShieldCat } from "lucide-react";
+import { ShieldCheck, Award, Truck, RotateCcw, Lock, Headphones, ShieldCheck as ShieldCat } from "lucide-react";
 
 interface Slide {
   image_url: string;
@@ -15,9 +15,9 @@ interface Slide {
 }
 
 const trustItems = [
-  { icon: Truck, title: "Free Shipping", desc: "Above ₹999" },
+  { icon: Truck, title: "Free Shipping", desc: "Above ₹1,999" },
   { icon: RotateCcw, title: "Easy Returns", desc: "Hassle Free Returns" },
-  { icon: ShieldCat, title: "Premium Quality", desc: "100% Safe For Kids" },
+  { icon: ShieldCat, title: "Quality Checked", desc: "Curated With Care" },
   { icon: Lock, title: "Secure Payment", desc: "100% Secure Payment" },
   { icon: Headphones, title: "24/7 Support", desc: "We're Here to Help" },
 ];
@@ -38,12 +38,12 @@ export default function Hero({ slides = [] }: { slides?: Slide[] }) {
 
   return (
     <>
-      <section className="relative overflow-hidden py-10 md:py-14 px-5 md:px-[8%] bg-[radial-gradient(circle_at_70%_50%,#fff0f3_0%,#fffbf7_70%)]">
-        <div className="max-w-wrap mx-auto flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-6 min-h-[420px]">
+      <section className="relative overflow-hidden py-10 md:py-14 px-5 md:px-[8%] bg-[url('/hero_bg.png')] bg-cover bg-center">
+        <div className="max-w-wrap mx-auto flex flex-col lg:grid lg:grid-cols-[1fr_1.2fr] items-center gap-10 lg:gap-12 min-h-[420px]">
           {/* Content */}
-          <div key={index} className="max-w-[520px] z-[2] text-center lg:text-left animate-fade-in">
+          <div key={index} className="max-w-[520px] lg:max-w-none z-[2] text-center lg:text-left animate-fade-in">
             <div className="inline-flex items-center gap-1.5 bg-white px-4 py-1.5 rounded-full text-[13px] font-bold shadow-[0_4px_12px_rgba(0,0,0,0.05)] mb-5">
-              <span className="text-gold">★</span> India's Most Loved Toy Store
+              <span className="text-gold">★</span> Fun Finds. Giftable Surprises.
             </div>
 
             <h1 className="font-display font-semibold leading-[1.15] text-[2.4rem] sm:text-5xl md:text-[3.2rem] text-ink">
@@ -51,28 +51,23 @@ export default function Hero({ slides = [] }: { slides?: Slide[] }) {
                 currentSlide.title
               ) : (
                 <>
-                  Bring Home
+                  Unbox Your Next
                   <br />
-                  <span className="text-emerald">Happiness</span>
-                  <br />
-                  For Your Little Treasure
+                  <span className="text-emerald">Obsession.</span>
                 </>
               )}
             </h1>
 
             <p className="mt-4 mb-5 text-ink/60 text-base leading-relaxed max-w-[440px] mx-auto lg:mx-0">
-              {currentSlide?.subtitle || "Cute, Safe & Premium Quality Toys For Your Little Ones."}
+              {currentSlide?.subtitle || "Weird. Wonderful. Impossible to scroll past. Discover fun finds, gifts & little things that make life more fun."}
             </p>
 
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 mb-8">
               <span className="inline-flex items-center gap-1.5 text-[12px] font-bold bg-white px-3 py-1.5 rounded-full border border-cream-line text-ink/70">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald" /> 100% Safe
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald" /> Quality Checked
               </span>
               <span className="inline-flex items-center gap-1.5 text-[12px] font-bold bg-white px-3 py-1.5 rounded-full border border-cream-line text-ink/70">
-                <Award className="w-3.5 h-3.5 text-emerald" /> Premium Quality
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold bg-white px-3 py-1.5 rounded-full border border-cream-line text-ink/70">
-                <Heart className="w-3.5 h-3.5 text-emerald" /> Loved by 50,000+ Parents
+                <Award className="w-3.5 h-3.5 text-emerald" /> Gift-Worthy
               </span>
             </div>
 
@@ -81,19 +76,19 @@ export default function Hero({ slides = [] }: { slides?: Slide[] }) {
                 href={currentSlide?.button_link || "/shop"}
                 className="w-full sm:w-auto text-center inline-flex items-center justify-center px-7 py-3 rounded-full bg-emerald text-white font-bold text-sm tracking-wide shadow-[0_4px_15px_rgba(255,107,129,0.4)] hover:bg-emerald-deep hover:-translate-y-0.5 transition-all"
               >
-                {currentSlide?.button_text || "SHOP NOW"}
+                {currentSlide?.button_text || "SHOP THE FUN →"}
               </a>
               <a
                 href="/shop?featured=true"
                 className="w-full sm:w-auto text-center inline-flex items-center justify-center px-6 py-3 rounded-full bg-white border border-cream-line text-ink font-bold text-sm tracking-wide shadow-sm hover:-translate-y-0.5 transition-all"
               >
-                VIEW BEST SELLERS
+                EXPLORE BESTSELLERS
               </a>
             </div>
           </div>
 
           {/* Image */}
-          <div className="relative w-full max-w-[440px] lg:max-w-none lg:w-[50%] flex justify-center">
+          <div className="relative w-full max-w-[440px] lg:max-w-none lg:w-full flex justify-center">
             {activeSlides.length > 0 ? (
               <div className="relative w-full aspect-[4/3] lg:aspect-[5/4] rounded-[20px] lg:rounded-none overflow-hidden lg:overflow-visible shadow-[0_15px_25px_rgba(0,0,0,0.08)] lg:shadow-none">
                 {activeSlides.map((slide, i) => (
@@ -105,9 +100,9 @@ export default function Hero({ slides = [] }: { slides?: Slide[] }) {
                   >
                     <Image
                       src={slide.image_url}
-                      alt="Unboxing Society toys"
+                      alt="Unbox Society featured product"
                       fill
-                      sizes="(max-width: 1024px) 90vw, 600px"
+                      sizes="(max-width: 1024px) 90vw, 800px"
                       className="object-cover lg:object-contain"
                       priority={i === 0}
                     />

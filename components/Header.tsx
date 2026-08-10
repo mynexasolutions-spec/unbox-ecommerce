@@ -14,7 +14,7 @@ import { getAnnouncement } from "@/actions/admin/announcements";
 import AnnouncementAdPopup from "./AnnouncementAdPopup";
 
 const DEFAULT_ANNOUNCEMENT =
-  "🎁 BUY 2 GET 1 FREE  |  EXTRA ₹150 OFF ON PREPAID ORDERS  |  FREE SHIPPING ABOVE ₹999";
+  "✨ FREE SHIPPING ON ORDERS ABOVE ₹1,999  |  EXTRA ₹150 OFF ON PREPAID ORDERS";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ export default function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const { cartCount } = useCart();
   const [user, setUser] = useState<any>(null);
-  const isAdmin = user && (user.email === 'admin@unboxingsociety.com' || user.user_metadata?.role === 'admin');
+  const isAdmin = user && (user.email === 'admin@unboxsociety.com' || user.user_metadata?.role === 'admin');
   const [searchQuery, setSearchQuery] = useState("");
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const router = useRouter();
@@ -93,7 +93,7 @@ export default function Header() {
 
       const mockAdmin = document.cookie.includes('mock-admin-logged-in=true')
       if (mockAdmin) {
-        setUser({ id: 'mock-admin-id', email: 'admin@unboxingsociety.com', user_metadata: { role: 'admin' } })
+        setUser({ id: 'mock-admin-id', email: 'admin@unboxsociety.com', user_metadata: { role: 'admin' } })
         return
       }
 
@@ -162,14 +162,14 @@ export default function Header() {
           <a href="/" className="flex items-center gap-2 shrink-0">
             <Image
               src="/logo-dark.webp"
-              alt="Unboxing Society logo"
+              alt="Unbox Society logo"
               width={48}
               height={48}
               className="h-10 w-10 md:h-12 md:w-12 object-contain"
               priority
             />
             <span className="font-display font-bold text-xl md:text-2xl tracking-tight">
-              <span className="text-emerald">Unboxing</span>
+              <span className="text-emerald">Unbox</span>
               <span className="text-ink font-normal"> Society</span>
             </span>
           </a>

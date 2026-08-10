@@ -56,7 +56,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             required
             maxLength={100}
             defaultValue={category?.name || ''}
-            placeholder="e.g. Soft Toys"
+            placeholder="e.g. Soft Gifts"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
           />
           <p className="text-xs text-stone-400 mt-1.5">

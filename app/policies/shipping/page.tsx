@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 export const metadata = {
-  title: 'Shipping & Delivery Policy | Unboxing Society',
+  title: 'Shipping & Delivery Policy | Unbox Society',
 }
 
 export default function ShippingPolicy() {

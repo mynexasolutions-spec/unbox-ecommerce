@@ -24,6 +24,8 @@ type ProductViewSectionProps = {
     badge: string | null
     rating: number | null
     short_description: string | null
+    price?: number | null
+    oldPrice?: number | null
   }
   images: ProductImage[]
   variants: ProductVariant[]
@@ -159,6 +161,8 @@ export default function ProductViewSection({
             image_url: images[0]?.image_url || '/image.png',
             category_name: categoryName,
             variants: variants,
+            fallback_price: product.price ?? null,
+            fallback_old_price: product.oldPrice ?? null,
           }}
           selectedColor={selectedColor}
         />

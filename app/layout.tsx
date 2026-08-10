@@ -19,25 +19,25 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: "Unboxing Society | India's Most Loved Toy Store",
+  title: "Unbox Society | Fun Finds. Giftable Surprises.",
   description:
-    "Unboxing Society brings cute, safe & premium quality toys for your little ones — soft toys, educational toys, building blocks, STEM kits, remote control cars and more. Shop online with pan-India delivery.",
+    "Unbox Society is a discovery and gifting store for fun, quirky finds — desk toys, plushies, gadgets and gifts that make life a little more fun. Shop online with pan-India delivery.",
   keywords: [
-    "Unboxing Society",
-    "toy store India",
-    "kids toys online",
-    "educational toys",
-    "soft toys",
-    "remote control toys",
+    "Unbox Society",
+    "fun finds",
+    "giftable surprises",
+    "gifts online India",
+    "desk toys",
+    "quirky gifts",
   ],
   icons: {
     icon: '/logo-dark.webp',
     apple: '/logo-dark.webp',
   },
   openGraph: {
-    title: "Unboxing Society | India's Most Loved Toy Store",
+    title: "Unbox Society | Fun Finds. Giftable Surprises.",
     description:
-      "Cute, safe & premium quality toys for your little ones — shop soft toys, educational toys, building blocks and more.",
+      "Weird. Wonderful. Impossible to scroll past. Discover fun finds, gifts & little things that make life more fun.",
     type: "website",
   },
 };

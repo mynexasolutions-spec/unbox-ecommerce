@@ -2,7 +2,7 @@
   "profiles": [
     {
       "id": "mock-admin-id",
-      "email": "admin@unboxingsociety.com",
+      "email": "admin@unboxsociety.com",
       "role": "admin",
       "full_name": "Admin",
       "phone": "+91 87964 59447",
@@ -200,7 +200,7 @@
     {
       "id": "slide-1",
       "image_url": "/image.png",
-      "title": "Unboxing Society",
+      "title": "Unbox Society",
       "subtitle": "India's Most Loved Toy Store",
       "button_text": "Shop Now",
       "button_link": "/shop",

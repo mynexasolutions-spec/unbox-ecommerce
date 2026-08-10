@@ -3,7 +3,7 @@ import Footer from '@/components/Footer'
 import AuthForm from './_components/AuthForm'
 
 export const metadata = {
-  title: 'Login | Unboxing Society',
+  title: 'Login | Unbox Society',
   description: 'Login securely with your phone number and password.',
 }
 

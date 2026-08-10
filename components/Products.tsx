@@ -25,8 +25,8 @@ interface Category {
 export default function Products({
   products = [],
   categories = [],
-  title = "BEST SELLING TOYS",
-  subtitle = "Most Loved By Our Little Customers",
+  title = "THE DOPAMINE DROP",
+  subtitle = "Things that make your day slightly better.",
 }: {
   products?: Product[];
   categories?: Category[];

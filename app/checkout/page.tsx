@@ -6,7 +6,7 @@ import CheckoutForm from './_components/CheckoutForm'
 import { createClient } from '@/lib/supabase/server'
 
 export const metadata = {
-  title: 'Secure Checkout | Unboxing Society',
+  title: 'Secure Checkout | Unbox Society',
 }
 
 export default async function CheckoutPage() {

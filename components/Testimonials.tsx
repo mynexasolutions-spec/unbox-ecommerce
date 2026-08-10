@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Reveal from "./Reveal";
-import { Star, Heart } from "lucide-react";
+import { Star } from "lucide-react";
 import { testimonials } from "@/lib/data";
 
 const avatars = [
@@ -38,9 +38,9 @@ export default function Testimonials() {
       <div className="max-w-wrap mx-auto">
         <Reveal>
           <h2 className="font-display font-semibold text-[1.8rem] md:text-[2rem] text-ink">
-            HAPPY CUSTOMERS&nbsp;<Heart className="w-6 h-6 fill-emerald text-emerald inline-block align-middle -mt-1" />
+            PEOPLE ARE OBSESSED.
           </h2>
-          <p className="text-ink/50 text-sm mt-1.5">Real Reviews From Real Parents</p>
+          <p className="text-ink/50 text-sm mt-1.5">Real reviews from real customers</p>
         </Reveal>
 
         {/* Tablet / desktop: static grid */}

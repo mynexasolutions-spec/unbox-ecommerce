@@ -4,8 +4,8 @@ import Contact from "@/components/Contact";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 export const metadata = {
-  title: 'Contact Us | Unboxing Society',
-  description: 'Get in touch with Unboxing Society for any queries, custom orders, or feedback.',
+  title: 'Contact Us | Unbox Society',
+  description: 'Get in touch with Unbox Society for any queries, custom orders, or feedback.',
 }
 
 export default function ContactPage() {

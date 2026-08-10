@@ -4,8 +4,8 @@ import ShopGrid from './_components/ShopGrid'
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: 'Shop Collection | Unboxing Society',
-  description: 'Browse our complete collection of safe, fun and premium quality toys — soft toys, educational toys, building blocks, STEM kits and more.',
+  title: 'Shop Collection | Unbox Society',
+  description: 'Browse our full collection of fun finds and giftable surprises — desk toys, plushies, gadgets and more.',
 }
 
 export default async function ShopPage({
@@ -82,10 +82,10 @@ export default async function ShopPage({
               <span className="h-px w-6 bg-gold" />
             </div>
             <h1 className="font-display font-bold text-3xl md:text-5xl text-cream tracking-wide">
-              Shop All Toys
+              Shop The Fun
             </h1>
             <p className="mt-4 text-cream/70 font-body text-sm md:text-base max-w-lg mx-auto">
-              Cute, safe and premium quality toys picked for every age and every kind of fun.
+              Fun finds, gifts & little things worth unboxing.
             </p>
           </div>
         </section>

@@ -15,10 +15,10 @@ export default function Categories({ categories = [] }: { categories?: Category[
       <div className="max-w-wrap mx-auto">
         <Reveal>
           <h2 className="font-display font-semibold text-[1.8rem] md:text-[2rem] text-ink">
-            SHOP BY CATEGORY
+            SHOP BY VIBE
           </h2>
           <p className="text-ink/50 text-sm mt-1.5">
-            Explore our wide collection of educational &amp; fun toys
+            Explore our wide collection of Gifts and collectibles.
           </p>
         </Reveal>
 

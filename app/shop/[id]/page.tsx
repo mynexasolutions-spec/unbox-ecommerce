@@ -16,7 +16,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   let { data: productData } = await supabase
     .from("products")
     .select(`
-      id, name, slug, category_id, is_active, badge, rating, short_description, description, featured_image_url, color_group_id, color_hex,
+      id, name, slug, category_id, is_active, badge, rating, price, "oldPrice", short_description, description, featured_image_url, color_group_id, color_hex,
       product_images ( image_url ),
       product_variants ( id, variant_name, price, original_price, stock_quantity ),
       product_information ( label, value, display_order ),
@@ -29,7 +29,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     const { data: slugProduct } = await supabase
       .from("products")
       .select(`
-        id, name, slug, category_id, is_active, badge, rating, short_description, description, featured_image_url, color_group_id, color_hex,
+        id, name, slug, category_id, is_active, badge, rating, price, "oldPrice", short_description, description, featured_image_url, color_group_id, color_hex,
         product_images ( image_url ),
         product_variants ( id, variant_name, price, original_price, stock_quantity ),
         product_information ( label, value, display_order ),
@@ -108,7 +108,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { data: similarProductsData } = await supabase
     .from("products")
     .select(`
-      id, name, slug, category_id, is_active, badge, rating, featured_image_url,
+      id, name, slug, category_id, is_active, badge, rating, price, "oldPrice", featured_image_url,
       product_images ( image_url ),
       product_variants ( price, original_price )
     `)
@@ -123,8 +123,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     category_id: p.category_id,
     image_url: p.featured_image_url || (p.product_images?.[0]?.image_url) || "/image.png",
     badge: p.badge,
-    price: p.product_variants?.[0]?.price || 0,
-    oldPrice: p.product_variants?.[0]?.original_price || undefined
+    price: p.product_variants?.[0]?.price || p.price || 0,
+    oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined
   })) || [];
 
   // Fetch Reviews
@@ -143,7 +143,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-cream pt-28 pb-16 md:pt-36 md:pb-24">
+      <main className="min-h-screen bg-cream pt-8 pb-16 md:pt-12 md:pb-24">
         <div className="max-w-wrap mx-auto px-5 md:px-8">
 
           {/* Breadcrumbs */}
@@ -166,6 +166,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               badge: productData.badge,
               rating: productData.rating,
               short_description: productData.short_description,
+              price: productData.price,
+              oldPrice: productData.oldPrice,
             }}
             images={images}
             variants={variants}

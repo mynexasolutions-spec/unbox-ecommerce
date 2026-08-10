@@ -157,7 +157,7 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
                 rows={3}
                 maxLength={500}
                 defaultValue={product?.short_description || ''}
-                placeholder="Brief one-liner about the toy"
+                placeholder="Brief one-liner about the gift"
                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 resize-none"
               />
             </div>
@@ -176,7 +176,7 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
                 rows={14}
                 maxLength={5000}
                 defaultValue={product?.description || ''}
-                placeholder="Detailed toy description..."
+                placeholder="Detailed gift description..."
                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 resize-y"
               />
             </div>
@@ -297,7 +297,7 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
           <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
             <h2 className="text-base font-semibold text-stone-900">Color Variant</h2>
             <p className="text-xs text-stone-400 -mt-3">
-              Each color of a toy is its own product. Set a swatch color here, and optionally
+              Each color of a gift is its own product. Set a swatch color here, and optionally
               link it to another product so shoppers can switch between colors on the product page.
             </p>
 

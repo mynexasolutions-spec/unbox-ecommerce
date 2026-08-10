@@ -5,8 +5,8 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BotanicalDivider from "@/components/BotanicalDivider";
 
 export const metadata = {
-  title: 'About Us | Unboxing Society',
-  description: "Learn about the story behind Unboxing Society, India's most loved toy store, bringing safe and joyful toys to little ones across India.",
+  title: 'About Us | Unbox Society',
+  description: "Learn about the story behind Unbox Society — a discovery and gifting store for fun, quirky finds worth unboxing.",
 }
 
 export default function AboutPage() {
@@ -25,10 +25,10 @@ export default function AboutPage() {
             <span className="h-px w-6 bg-gold-light/50" />
           </div>
           <h1 className="font-display font-semibold text-3xl md:text-5xl text-cream tracking-tight">
-            About Unboxing Society
+            About Unbox Society
           </h1>
           <p className="mt-4 text-cream/80 max-w-lg mx-auto text-sm md:text-base leading-relaxed">
-            India's most loved toy store, bringing safe, fun and premium quality toys to little ones everywhere.
+            Fun finds, giftable surprises & things worth unboxing.
           </p>
         </div>
       </section>

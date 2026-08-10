@@ -1,11 +1,11 @@
 export const SITE = {
-  name: "Unboxing Society",
-  tagline: "India's Most Loved Toy Store",
-  email: "hello@unboxingsociety.com",
+  name: "Unbox Society",
+  tagline: "Fun Finds. Giftable Surprises.",
+  email: "hello@unboxsociety.com",
   phone: "+91 87964 59447",
   phoneHref: "+918796459447",
   whatsapp: "918796459447",
-  whatsappMessage: "Hi Unboxing Society! I'd like to know more about your toys.",
+  whatsappMessage: "Hi Unbox Society! I'd like to know more about your products.",
   city: "Delhi NCR, India",
 };
 

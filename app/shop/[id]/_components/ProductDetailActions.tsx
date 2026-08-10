@@ -21,6 +21,8 @@ type ProductItem = {
   image_url: string
   category_name?: string
   variants: ProductVariant[]
+  fallback_price?: number | null
+  fallback_old_price?: number | null
 }
 
 export default function ProductDetailActions({ product, selectedColor = null }: { product: ProductItem, selectedColor?: string | null }) {
@@ -70,9 +72,10 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
     return variantName
   }
 
-  // Use the selected variant price, or fallback to 0 (which shouldn't happen)
-  const currentPrice = selectedVariant ? selectedVariant.price : 0
-  const currentOldPrice = selectedVariant ? selectedVariant.original_price : null
+  // Use the selected variant price, or fall back to the product's base price
+  // (products without any variants configured would otherwise show ₹0)
+  const currentPrice = selectedVariant ? selectedVariant.price : (product.fallback_price ?? 0)
+  const currentOldPrice = selectedVariant ? selectedVariant.original_price : (product.fallback_old_price ?? null)
 
   // Find if this exact item+variant+color is already in cart
   const cartItemId = `${product.id}-${selectedVariant?.id || 'default'}-${selectedColor || 'default'}`

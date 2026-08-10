@@ -335,7 +335,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   const getWhatsappLink = () => {
     if (!placedOrder) return ''
     const itemsText = placedOrder.items.map((i: any) => `- ${i.name} (x${i.quantity})`).join('\n')
-    const message = `Hi Unboxing Society!\n\nI just placed an order:\nOrder Number: *${placedOrder.order_number}*\nItems:\n${itemsText}\nTotal Amount: *₹${placedOrder.total.toLocaleString('en-IN')}*\nPayment Method: *${paymentMethod}*\n\nShipping Address: ${placedOrder.shippingAddress}\n\nPlease confirm my order. Thank you!`
+    const message = `Hi Unbox Society!\n\nI just placed an order:\nOrder Number: *${placedOrder.order_number}*\nItems:\n${itemsText}\nTotal Amount: *₹${placedOrder.total.toLocaleString('en-IN')}*\nPayment Method: *${paymentMethod}*\n\nShipping Address: ${placedOrder.shippingAddress}\n\nPlease confirm my order. Thank you!`
     return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`
   }
 
@@ -347,7 +347,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
         </div>
         <div>
           <h2 className="font-display font-bold text-2xl text-ink">Order Placed Successfully!</h2>
-          <p className="text-sm text-ink/60 mt-1">Thank you for shopping with Unboxing Society.</p>
+          <p className="text-sm text-ink/60 mt-1">Thank you for shopping with Unbox Society.</p>
         </div>
 
         <div className="p-4 bg-cream/40 rounded-2xl border border-cream-line/50 text-left space-y-3">

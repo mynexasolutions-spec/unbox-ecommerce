@@ -1,6 +1,6 @@
-# Unboxing ecommerce — Landing Page
+# unbox ecommerce — Landing Page
 
-A Next.js 14 (App Router) landing page for **Unboxing Ecommerce**, built with TypeScript and Tailwind CSS.
+A Next.js 14 (App Router) landing page for **unbox Ecommerce**, built with TypeScript and Tailwind CSS.
 
 ## Getting started
 
