@@ -22,10 +22,14 @@ export function HeroSlideList({ initialSlides }: { initialSlides: any[] }) {
       initialSlides.map((s) => [
         s.id,
         {
+          badge_text: s.badge_text || '',
           title: s.title || '',
+          title_line2: s.title_line2 || '',
           subtitle: s.subtitle || '',
           button_text: s.button_text || '',
           button_link: s.button_link || '',
+          secondary_button_text: s.secondary_button_text || '',
+          secondary_button_link: s.secondary_button_link || '',
         },
       ])
     )
@@ -84,10 +88,14 @@ export function HeroSlideList({ initialSlides }: { initialSlides: any[] }) {
     const fields = drafts[id]
     startTransition(async () => {
       await updateHeroSlide(id, {
+        badge_text: fields.badge_text || null,
         title: fields.title || null,
+        title_line2: fields.title_line2 || null,
         subtitle: fields.subtitle || null,
         button_text: fields.button_text || null,
         button_link: fields.button_link || null,
+        secondary_button_text: fields.secondary_button_text || null,
+        secondary_button_link: fields.secondary_button_link || null,
       })
     })
   }
@@ -130,10 +138,10 @@ export function HeroSlideList({ initialSlides }: { initialSlides: any[] }) {
       </div>
 
       <p className="text-sm text-stone-500 mb-6 leading-relaxed">
-        Upload high-quality images (16:9 ratio recommended) — you can select multiple files at once.
+        Upload high-quality images (1:1 ratio recommended) — you can select multiple files at once.
         Slides auto-rotate with a crossfade animation on the homepage. You have {activeCount} active
-        slide{activeCount === 1 ? '' : 's'}. Title/subtitle/button fields are optional — leave them
-        blank to use the site's default hero copy.
+        slide{activeCount === 1 ? '' : 's'}. All fields are optional — leave them
+        blank to use default values.
       </p>
 
       <div className="space-y-4">
@@ -145,7 +153,16 @@ export function HeroSlideList({ initialSlides }: { initialSlides: any[] }) {
           </div>
         ) : (
           slides.map((slide, index) => {
-            const d = drafts[slide.id] || { title: '', subtitle: '', button_text: '', button_link: '' }
+            const d = drafts[slide.id] || {
+              badge_text: '',
+              title: '',
+              title_line2: '',
+              subtitle: '',
+              button_text: '',
+              button_link: '',
+              secondary_button_text: '',
+              secondary_button_link: '',
+            }
             return (
               <div
                 key={slide.id}
@@ -177,41 +194,97 @@ export function HeroSlideList({ initialSlides }: { initialSlides: any[] }) {
                     <Image src={slide.image_url} alt="Hero slide" fill className="object-cover" />
                   </div>
 
-                  <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex-1 min-w-0 space-y-3">
                     <p className="text-sm font-semibold text-stone-900">Slide {index + 1}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        value={d.title}
-                        onChange={(e) => handleFieldChange(slide.id, 'title', e.target.value)}
-                        onBlur={() => handleFieldBlur(slide.id)}
-                        placeholder="Title (optional)"
-                        className="px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
-                      />
-                      <input
-                        type="text"
-                        value={d.subtitle}
-                        onChange={(e) => handleFieldChange(slide.id, 'subtitle', e.target.value)}
-                        onBlur={() => handleFieldBlur(slide.id)}
-                        placeholder="Subtitle (optional)"
-                        className="px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
-                      />
-                      <input
-                        type="text"
-                        value={d.button_text}
-                        onChange={(e) => handleFieldChange(slide.id, 'button_text', e.target.value)}
-                        onBlur={() => handleFieldBlur(slide.id)}
-                        placeholder="Button text (optional)"
-                        className="px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
-                      />
-                      <input
-                        type="text"
-                        value={d.button_link}
-                        onChange={(e) => handleFieldChange(slide.id, 'button_link', e.target.value)}
-                        onBlur={() => handleFieldBlur(slide.id)}
-                        placeholder="Button link (optional)"
-                        className="px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Top Badge Text</label>
+                        <input
+                          type="text"
+                          value={d.badge_text}
+                          onChange={(e) => handleFieldChange(slide.id, 'badge_text', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="Keep The Love Glowing"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Heading — Line 1</label>
+                        <input
+                          type="text"
+                          value={d.title}
+                          onChange={(e) => handleFieldChange(slide.id, 'title', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="Gifts That Feel Like"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Heading — Line 2 (gold italic)</label>
+                        <input
+                          type="text"
+                          value={d.title_line2}
+                          onChange={(e) => handleFieldChange(slide.id, 'title_line2', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="A Real Warm Hug."
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Subtitle</label>
+                        <input
+                          type="text"
+                          value={d.subtitle}
+                          onChange={(e) => handleFieldChange(slide.id, 'subtitle', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="Distance is just numbers..."
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Primary Button Text</label>
+                        <input
+                          type="text"
+                          value={d.button_text}
+                          onChange={(e) => handleFieldChange(slide.id, 'button_text', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="Shop Couples Gifts"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Primary Button Link</label>
+                        <input
+                          type="text"
+                          value={d.button_link}
+                          onChange={(e) => handleFieldChange(slide.id, 'button_link', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="/shop"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Secondary Button Text</label>
+                        <input
+                          type="text"
+                          value={d.secondary_button_text}
+                          onChange={(e) => handleFieldChange(slide.id, 'secondary_button_text', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="Explore Bestsellers"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-400 uppercase mb-0.5">Secondary Button Link</label>
+                        <input
+                          type="text"
+                          value={d.secondary_button_link}
+                          onChange={(e) => handleFieldChange(slide.id, 'secondary_button_link', e.target.value)}
+                          onBlur={() => handleFieldBlur(slide.id)}
+                          placeholder="/shop?featured=true"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400"
+                        />
+                      </div>
                     </div>
                   </div>
 

@@ -9,6 +9,7 @@ type Product = {
   price: number
   oldPrice?: number
   image_url: string
+  images?: string[]
   category_id: string
   badge?: string
   rating: number
@@ -71,20 +72,20 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
                 checked={selectedCategories.includes(cat.id)}
                 onChange={() => toggleCategory(cat.id)}
               />
-              <div 
-                className={`w-5 h-5 rounded border flex items-center justify-center transition-colors shadow-sm ${
-                  selectedCategories.includes(cat.id) 
-                    ? 'bg-emerald border-emerald' 
-                    : 'bg-white border-cream-line group-hover:border-emerald'
+              <div
+                className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all duration-300 ${
+                  selectedCategories.includes(cat.id)
+                    ? 'bg-gold border-gold shadow-[0_0_12px_rgba(255,94,132,0.35)]'
+                    : 'bg-cream-deep/60 border-cream-line group-hover:border-gold/50'
                 }`}
               >
                 {selectedCategories.includes(cat.id) && (
-                  <svg className="w-3.5 h-3.5 text-cream" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 )}
               </div>
-              <span className="text-ink/80 text-[15px] font-medium group-hover:text-emerald transition-colors">
+              <span className="text-ink/80 text-[15px] font-semibold group-hover:text-gold transition-colors">
                 {cat.name}
               </span>
             </label>
@@ -96,7 +97,7 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
       <div>
         <div className="flex items-center justify-between mb-4 border-b border-cream-line/60 pb-3">
           <h3 className="font-display font-bold text-xl text-ink">Max Price</h3>
-          <span className="font-bold text-emerald">₹{maxPrice.toLocaleString('en-IN')}</span>
+          <span className="font-bold text-gold">₹{maxPrice.toLocaleString('en-IN')}</span>
         </div>
         <input 
           type="range" 
@@ -105,7 +106,7 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
           step="100" 
           value={maxPrice} 
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full cursor-pointer accent-emerald"
+          className="w-full cursor-pointer accent-gold"
         />
         <div className="flex justify-between text-[11px] text-ink/50 mt-3 font-bold uppercase tracking-wider">
           <span>₹500</span>
@@ -121,10 +122,10 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
       {isMobileFilterOpen && (
         <div className="fixed inset-0 z-[100000] flex lg:hidden">
           <div className="fixed inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setIsMobileFilterOpen(false)} />
-          <div className="relative mr-auto w-[85%] max-w-sm h-full bg-white p-6 overflow-y-auto flex flex-col shadow-2xl">
+          <div className="relative mr-auto w-[85%] max-w-sm h-full bg-cream-deep border-r border-cream-line p-6 overflow-y-auto flex flex-col shadow-2xl">
             <div className="flex items-center justify-between mb-8 border-b border-cream-line/60 pb-4">
               <h2 className="font-display font-bold text-2xl text-ink">Filters</h2>
-              <button onClick={() => setIsMobileFilterOpen(false)} className="p-2 bg-cream rounded-full text-ink/70 hover:text-emerald transition-colors">
+              <button onClick={() => setIsMobileFilterOpen(false)} className="p-2 rounded-full border border-cream-line text-ink/70 hover:text-gold hover:border-gold/40 transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -136,20 +137,21 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
         {/* Left Sidebar Filter (Desktop) */}
-        <div className="hidden lg:block lg:col-span-1 bg-white p-6 rounded-[28px] border border-emerald/10 shadow-lg h-fit sticky top-[100px]">
-          {FilterContent}
+        <div className="relative hidden lg:block lg:col-span-1 bg-white/45 backdrop-blur-md p-6 rounded-[28px] border border-white/60 shadow-[0_15px_35px_rgba(255,94,132,0.06)] hover:border-gold/30 transition-all duration-500 h-fit sticky top-[100px] overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-gold/10 blur-[80px] pointer-events-none" />
+          <div className="relative">{FilterContent}</div>
         </div>
 
         {/* Main Grid Area */}
         <div className="lg:col-span-3 space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-cream-line/50">
             <p className="text-[15px] font-bold text-ink/70">
-              Showing <span className="text-emerald">{filteredProducts.length}</span> products
+              Showing <span className="text-gold">{filteredProducts.length}</span> products
             </p>
             {/* Mobile Filter Toggle */}
             <button 
               onClick={() => setIsMobileFilterOpen(true)}
-              className="lg:hidden px-4 py-2 bg-emerald text-cream rounded-full text-sm font-semibold flex items-center gap-2 shadow-sm"
+              className="lg:hidden px-4 py-2 bg-gold text-white rounded-full text-sm font-semibold flex items-center gap-2 shadow-[0_4px_12px_rgba(255,94,132,0.2)] hover:bg-gold-light transition-all duration-300"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -159,11 +161,11 @@ export default function ShopGrid({ initialProducts, categories, selectedCategory
           </div>
 
           {filteredProducts.length === 0 ? (
-            <div className="text-center py-20 text-ink/50 bg-white rounded-[28px] border border-emerald/10 shadow-lg">
+            <div className="text-center py-20 text-ink/50 bg-cream-deep rounded-[28px] border border-emerald/10 shadow-lg">
               No products match your filters.
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
             {filteredProducts.map((p) => {
               const catName = categories.find(c => c.id === p.category_id)?.name || p.category_id
               return (

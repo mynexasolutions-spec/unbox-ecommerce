@@ -44,6 +44,36 @@ export async function updateOrderStatus(orderId: string, status: string) {
   return { success: true }
 }
 
+export async function updateOrderTracking(
+  orderId: string,
+  tracking: { tracking_number: string; courier_name: string; tracking_url: string }
+) {
+  const supabase = await createClient()
+
+  const isAdmin = await checkAdminAuth(supabase)
+  if (!isAdmin) return { success: false, error: 'Unauthorized' }
+
+  const { createAdminClient } = await import('@/lib/supabase/admin')
+  const adminClient = createAdminClient()
+
+  const { error } = await adminClient
+    .from('orders')
+    .update({
+      tracking_number: tracking.tracking_number || null,
+      courier_name: tracking.courier_name || null,
+      tracking_url: tracking.tracking_url || null,
+    })
+    .eq('id', orderId)
+
+  if (error) return { success: false, error: error.message }
+
+  revalidatePath('/admin/orders')
+  revalidatePath(`/admin/orders/${orderId}`)
+  revalidatePath('/account')
+  revalidatePath(`/account/orders/${orderId}`)
+  return { success: true }
+}
+
 export async function updatePaymentStatus(orderId: string, status: string) {
   const supabase = await createClient()
   

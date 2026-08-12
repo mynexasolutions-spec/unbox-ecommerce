@@ -53,8 +53,8 @@ export default function ProductGallery({ images, productName, badge }: ProductGa
             <button
               key={index}
               onClick={() => setActiveIndex(index)}
-              className={`relative w-20 h-24 md:w-full md:h-[110px] shrink-0 rounded-2xl overflow-hidden border-2 transition-all duration-200 ${
-                activeIndex === index ? "border-emerald shadow-md" : "border-transparent opacity-50 hover:opacity-100"
+              className={`relative w-20 h-20 md:w-full md:h-[90px] shrink-0 rounded-2xl overflow-hidden border-2 transition-all duration-200 ${
+                activeIndex === index ? "border-gold shadow-[0_0_12px_rgba(212,175,55,0.35)] scale-95" : "border-transparent opacity-50 hover:opacity-100"
               }`}
             >
               <Image
@@ -62,7 +62,7 @@ export default function ProductGallery({ images, productName, badge }: ProductGa
                 alt={`Thumbnail ${index + 1}`}
                 fill
                 sizes="90px"
-                className="object-cover"
+                className="object-contain p-1"
               />
             </button>
           ))}
@@ -71,7 +71,7 @@ export default function ProductGallery({ images, productName, badge }: ProductGa
 
       {/* Main Image */}
       <div 
-        className="order-1 md:order-2 relative w-full aspect-[4/5] rounded-[32px] overflow-hidden shadow-soft border border-gold/15 bg-cream-deep cursor-crosshair"
+        className="order-1 md:order-2 relative w-full aspect-square rounded-[32px] overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.5)] border border-gold/15 bg-white cursor-crosshair"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
@@ -85,7 +85,7 @@ export default function ProductGallery({ images, productName, badge }: ProductGa
           priority
         />
         {badge && (
-          <span className="absolute top-4 left-4 bg-emerald text-cream text-xs font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full shadow-sm pointer-events-none">
+          <span className="absolute top-4 left-4 bg-gold text-cream-deep text-[10px] font-black tracking-widest uppercase px-3.5 py-1.5 rounded-full shadow-[0_4px_12px_rgba(212,175,55,0.3)] pointer-events-none">
             {badge}
           </span>
         )}

@@ -205,10 +205,13 @@ export default async function AdminOrderDetailsPage({
         {/* Right Column: Status & Summary */}
         <div className="space-y-6">
           
-          <OrderStatusManager 
-            orderId={order.id} 
+          <OrderStatusManager
+            orderId={order.id}
             initialOrderStatus={order.order_status}
             initialPaymentStatus={order.payment_status}
+            initialTrackingNumber={order.tracking_number}
+            initialCourierName={order.courier_name}
+            initialTrackingUrl={order.tracking_url}
           />
 
           <div className="bg-white rounded-2xl shadow-sm border border-stone-200/60 p-6">

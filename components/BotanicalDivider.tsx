@@ -15,7 +15,7 @@ export default function BotanicalDivider({
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
-  const stroke = tone === "gold" ? "#FDCB6E" : "#FF6B81";
+  const stroke = tone === "gold" ? "#F1D27A" : "#D4AF37";
 
   useEffect(() => {
     const node = ref.current;

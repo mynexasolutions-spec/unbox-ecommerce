@@ -7,32 +7,32 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        cream: "#FFFBF7",
-        "cream-deep": "#FDE8ED",
-        "cream-line": "#FFE0E6",
-        ink: "#2D3436",
+        cream: "#FFF3F5",
+        "cream-deep": "#FFFFFF",
+        "cream-line": "#FFE3E8",
+        ink: "#1E293B",
         emerald: {
-          DEFAULT: "#FF6B81",
-          soft: "#FF8FA3",
-          deep: "#FF4757",
+          DEFAULT: "#FF5E84",
+          soft: "#FF85A0",
+          deep: "#D9365D",
         },
         gold: {
-          DEFAULT: "#FDCB6E",
-          light: "#FFE082",
-          pale: "#FFF3D6",
+          DEFAULT: "#FF5E84",
+          light: "#FF85A0",
+          pale: "#FFF3F5",
         },
         rose: {
-          DEFAULT: "#FF8FA3",
-          soft: "#FFC9D4",
+          DEFAULT: "#FF5E84",
+          soft: "#FF85A0",
         },
         orange: {
-          50: "#FFF5F7",   // Pale pink tint
-          100: "#FDE8ED",  // light pink
-          200: "#FFE0E6",  // pink line
-          400: "#FDCB6E",  // gold/star DEFAULT
-          500: "#FF6B81",  // primary pink DEFAULT
-          600: "#FF4757",  // primary pink hover
-          700: "#E84118",  // deep accent
+          50: "#FFFFFF",   // white surface tint
+          100: "#FFF3F5",  // light pink
+          200: "#FFE3E8",  // pink line
+          400: "#FF5E84",  // pink DEFAULT
+          500: "#FF5E84",  // pink primary
+          600: "#D9365D",  // pink hover
+          700: "#C2185B",  // deep pink
         },
       },
       fontFamily: {

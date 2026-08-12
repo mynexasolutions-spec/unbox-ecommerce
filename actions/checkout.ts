@@ -52,9 +52,17 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
 
     subtotal += lineTotal
 
+    const rawProductId = item.id
+    const isProductUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawProductId)
+    const safeProductId = isProductUuid ? rawProductId : '00000000-0000-0000-0000-000000000000'
+
+    const rawVariantId = item.variant_id || item.id
+    const isVariantUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawVariantId)
+    const safeVariantId = isVariantUuid ? rawVariantId : '00000000-0000-0000-0000-000000000000'
+
     orderItems.push({
-      product_id: item.id,
-      variant_id: item.variant_id || item.id,
+      product_id: safeProductId,
+      variant_id: safeVariantId,
       product_name: item.name,
       variant_name: item.variant_name || 'Default',
       price_at_purchase: price,
@@ -89,7 +97,7 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
   const total_amount = subtotal + shipping_cost + cod_cost - online_discount_amount
 
   // Generate order number
-  const order_number = `AM-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
+  const order_number = `US-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
 
   const actualPaymentMethod = paymentMethod === 'RAZORPAY' ? 'Online Payment (Razorpay)' : 'Cash on Delivery'
 
@@ -97,6 +105,7 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
   const { data: order, error: orderError } = await supabase
     .from('orders')
     .insert([{
+      id: crypto.randomUUID(),
       order_number,
       user_id: user.id,
       address_id: addressId,
@@ -116,6 +125,7 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
 
   // 6. Insert Order Items
   const itemsToInsert = orderItems.map(item => ({
+    id: crypto.randomUUID(),
     ...item,
     order_id: order.id
   }))
@@ -126,7 +136,7 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
 
   if (itemsError) {
     console.error('Failed to insert order items:', itemsError)
-    return { success: false, error: 'Failed to create order items' }
+    return { success: false, error: itemsError.message || 'Failed to create order items' }
   }
 
   // 7. Handle Payment Method Specific Logic
@@ -161,29 +171,31 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
     }
   }
 
-  // If COD, clear cart, decrement stock, and finish
+  // If COD, clear cart, decrement stock atomically, and finish
   await supabase
     .from('cart_items')
     .delete()
     .eq('user_id', user.id)
 
+  // Atomically decrement stock for each ordered variant
   for (const item of orderItems) {
-    // Wrap in try-catch because mock IDs (e.g. 'p1') will fail UUID cast in Postgres
+    const isRealUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.variant_id)
+    if (!isRealUuid) continue
     try {
-      const { data: variant } = await supabase.from('product_variants').select('stock_quantity').eq('id', item.variant_id).single()
-      if (variant) {
-        await supabase.from('product_variants').update({
-          stock_quantity: Math.max(0, variant.stock_quantity - item.quantity)
-        }).eq('id', item.variant_id)
-      }
+      // Use atomic decrement: stock_quantity = GREATEST(0, stock_quantity - qty)
+      await supabase.rpc('decrement_variant_stock', {
+        p_variant_id: item.variant_id,
+        p_quantity: item.quantity
+      })
     } catch (e) {
-      console.warn('Skipping stock decrement for mock variant:', item.variant_id)
+      console.warn('Stock decrement failed for variant:', item.variant_id, e)
     }
   }
 
   revalidatePath('/cart')
   revalidatePath('/checkout')
   revalidatePath('/profile')
+  revalidatePath('/shop')
 
   return { success: true, isRazorpay: false, order_number: order.order_number, orderId: order.id }
 }
@@ -232,7 +244,7 @@ export async function verifyRazorpayPayment(
     return { success: false, error: 'Failed to update order status' }
   }
 
-  // 4. Get order items to decrement stock
+  // 4. Get order items to decrement stock atomically
   const { data: orderItems } = await supabase
     .from('order_items')
     .select('variant_id, quantity')
@@ -241,11 +253,15 @@ export async function verifyRazorpayPayment(
   if (orderItems) {
     for (const item of orderItems) {
       if (!item.variant_id) continue
-      const { data: variant } = await supabase.from('product_variants').select('stock_quantity').eq('id', item.variant_id).single()
-      if (variant) {
-        await supabase.from('product_variants').update({
-          stock_quantity: Math.max(0, variant.stock_quantity - item.quantity)
-        }).eq('id', item.variant_id)
+      const isRealUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.variant_id)
+      if (!isRealUuid) continue
+      try {
+        await supabase.rpc('decrement_variant_stock', {
+          p_variant_id: item.variant_id,
+          p_quantity: item.quantity
+        })
+      } catch (e) {
+        console.warn('Stock decrement failed for variant:', item.variant_id, e)
       }
     }
   }
@@ -259,6 +275,7 @@ export async function verifyRazorpayPayment(
   revalidatePath('/cart')
   revalidatePath('/checkout')
   revalidatePath('/profile')
+  revalidatePath('/shop')
 
   return { success: true }
 }
@@ -322,17 +339,43 @@ export async function processCheckout(
   // Clear existing cart
   await supabase.from('cart_items').delete().eq('user_id', user.id)
   
-  // Insert new cart items
-  const cartInserts = items.map(item => ({
-    user_id: user.id,
-    variant_id: item.variant_id || item.id, // Use variant_id directly, fallback to product id if needed
-    quantity: item.quantity
-  }))
+  // Verify which variant IDs actually exist in the database to prevent foreign key constraint violations
+  const frontendVariantIds = items
+    .map(item => item.variant_id || item.id)
+    .filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+
+  let validVariantIds: string[] = []
+  if (frontendVariantIds.length > 0) {
+    const { data: dbVariants } = await supabase
+      .from('product_variants')
+      .select('id')
+      .in('id', frontendVariantIds)
+    
+    if (dbVariants) {
+      validVariantIds = dbVariants.map((v: any) => v.id)
+    }
+  }
+
+  // Insert new cart items (only sync real, existing database products)
+  const cartInserts = items
+    .map(item => {
+      const rawVariantId = item.variant_id || item.id
+      const isValid = validVariantIds.includes(rawVariantId)
+
+      return {
+        user_id: user.id,
+        variant_id: isValid ? rawVariantId : null,
+        quantity: item.quantity
+      }
+    })
+    .filter(item => item.variant_id !== null)
   
-  const { error: cartError } = await supabase.from('cart_items').insert(cartInserts)
-  if (cartError) {
-    console.error('CART SYNC ERROR:', cartError)
-    return { success: false, error: cartError.message || 'Failed to sync cart.' }
+  if (cartInserts.length > 0) {
+    const { error: cartError } = await supabase.from('cart_items').insert(cartInserts)
+    if (cartError) {
+      console.error('CART SYNC ERROR:', cartError)
+      return { success: false, error: cartError.message || 'Failed to sync cart.' }
+    }
   }
 
   // 3. Call createOrder (pass items from memory to avoid join errors)

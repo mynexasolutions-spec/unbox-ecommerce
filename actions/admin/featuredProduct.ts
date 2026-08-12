@@ -31,6 +31,12 @@ export type FeaturedProductConfig = {
   button_text: string | null
   button_link: string | null
   view_all_link: string | null
+  bundle_buy2_text: string | null
+  bundle_buy1_text: string | null
+  bundle_buy1_discount: number | null
+  gift_wrap_price: number | null
+  stock_alert_text: string | null
+  product_id: string | null
 }
 
 export type FeaturedProductFeature = {
@@ -183,4 +189,29 @@ export async function moveFeaturedProductFeature(id: string, direction: 'up' | '
 
   revalidateAll()
   return { success: true }
+}
+
+export type ProductListItem = {
+  id: string
+  name: string
+  image_url: string | null
+}
+
+export async function getProductList(): Promise<ProductListItem[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, image_url, featured_image_url, product_images(image_url)')
+    .order('name', { ascending: true })
+
+  if (error) {
+    console.error('getProductList error:', error.message)
+    return []
+  }
+
+  return (data || []).map((p: any) => ({
+    id: p.id,
+    name: p.name,
+    image_url: p.featured_image_url || p.product_images?.[0]?.image_url || p.image_url || null
+  }))
 }

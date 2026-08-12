@@ -32,7 +32,7 @@ export default function CartDrawer({ isOpen, onClose, shipping }: CartDrawerProp
 
       <div className="absolute inset-y-0 right-0 max-w-full flex">
         {/* Drawer Content */}
-        <div className="w-screen max-w-md bg-white flex flex-col shadow-2xl border-l border-cream-line animate-slide-left">
+        <div className="w-screen max-w-md bg-cream-deep flex flex-col shadow-2xl border-l border-cream-line animate-slide-left">
           {/* Header */}
           <div className="h-16 border-b border-cream-line px-5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 text-emerald">
@@ -41,7 +41,7 @@ export default function CartDrawer({ isOpen, onClose, shipping }: CartDrawerProp
             </div>
             <button
               onClick={onClose}
-              className="p-1 text-ink/40 hover:text-ink transition-colors rounded-lg hover:bg-cream"
+              className="p-1 text-ink/40 hover:text-ink transition-colors rounded-lg hover:bg-cream-line"
             >
               <X className="w-5 h-5" />
             </button>
@@ -89,7 +89,7 @@ export default function CartDrawer({ isOpen, onClose, shipping }: CartDrawerProp
 
                     <div className="flex items-center justify-between">
                       {/* Quantity Selector */}
-                      <div className="flex items-center border border-cream-line bg-white rounded-lg">
+                      <div className="flex items-center border border-cream-line bg-cream rounded-lg">
                         <button
                           onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
                           className="p-1 hover:text-emerald transition-colors"

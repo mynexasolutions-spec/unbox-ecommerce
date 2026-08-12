@@ -10,6 +10,7 @@ interface Product {
   name: string;
   category_id: string;
   image_url: string;
+  images?: string[];
   badge?: string;
   rating?: number;
   price: number;
@@ -25,8 +26,8 @@ interface Category {
 export default function Products({
   products = [],
   categories = [],
-  title = "THE DOPAMINE DROP",
-  subtitle = "Things that make your day slightly better.",
+  title = "BEST SELLERS",
+  subtitle = "Most loved comfort products and gifting favorites.",
 }: {
   products?: Product[];
   categories?: Category[];
@@ -34,17 +35,28 @@ export default function Products({
   subtitle?: string;
 }) {
   return (
-    <section id="products" className="relative py-10 md:py-14 px-5 md:px-[8%] text-center">
-      <div className="max-w-wrap mx-auto">
+    <section id="products" className="grain relative py-16 md:py-24 px-5 md:px-[8%] text-center overflow-hidden">
+      {/* Ambient background glows */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-gold/10 blur-[140px] animate-floatSlow" />
+        <div
+          className="absolute bottom-[-10%] right-[-10%] w-[550px] h-[550px] rounded-full bg-emerald/10 blur-[150px] animate-floatSlow"
+          style={{ animationDelay: "-3s" }}
+        />
+      </div>
+
+      <div className="relative max-w-wrap mx-auto">
         <Reveal>
-          <h2 className="font-display font-semibold text-[1.8rem] md:text-[2rem] text-ink">
-            {title}&nbsp;<Heart className="w-6 h-6 fill-emerald text-emerald inline-block align-middle -mt-1" />
+          <div className="eyebrow mb-2">★ TOP PICKS</div>
+          <h2 className="font-display font-bold text-[2.2rem] md:text-[2.8rem] leading-tight">
+            <span className="gradient-gold-text drop-shadow-[0_0_20px_rgba(255,94,132,0.25)]">{title}</span>
+            &nbsp;<Heart className="w-5 h-5 fill-gold text-gold inline-block align-middle -mt-1.5 animate-pulse" />
           </h2>
-          <p className="text-ink/50 text-sm mt-1.5">{subtitle}</p>
+          <p className="text-ink/60 text-sm sm:text-base mt-2 max-w-lg mx-auto leading-relaxed">{subtitle}</p>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5 text-left">
-          {products.slice(0, 10).map((p, i) => {
+        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-7 max-w-wrap mx-auto text-left">
+          {products.slice(0, 4).map((p, i) => {
             const categoryName = categories.find((c) => c.id === p.category_id)?.name || "";
 
             return (
@@ -55,11 +67,12 @@ export default function Products({
           })}
         </div>
 
-        <Reveal className="mt-10">
+        <Reveal className="mt-12">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white border border-cream-line text-ink font-bold text-sm tracking-wide shadow-sm hover:-translate-y-0.5 transition-all"
+            className="group relative inline-flex items-center justify-center overflow-hidden px-9 py-4 rounded-full bg-cream-deep border-2 border-gold/25 text-ink font-bold text-sm tracking-wide shadow-sm hover:border-gold hover:shadow-[0_8px_30px_rgba(255,94,132,0.15)] hover:-translate-y-0.5 transition-all duration-300"
           >
+            <span className="pointer-events-none absolute inset-0 -translate-x-[120%] skew-x-12 bg-gradient-to-r from-transparent via-gold/10 to-transparent transition-transform duration-[900ms] ease-out group-hover:translate-x-[120%]" />
             VIEW ALL PRODUCTS
           </Link>
         </Reveal>

@@ -1,3 +1,4 @@
+import { createAdminClient } from '@/lib/supabase/admin'
 import { getFeaturedProductConfig, getFeaturedProductFeatures } from '@/actions/admin/featuredProduct'
 import { FeaturedProductManager } from './_components/FeaturedProductManager'
 
@@ -6,10 +7,19 @@ export const metadata = {
 }
 
 export default async function AdminFeaturedProductPage() {
-  const [config, features] = await Promise.all([
+  const supabase = createAdminClient()
+
+  const [config, features, productsResult] = await Promise.all([
     getFeaturedProductConfig(),
     getFeaturedProductFeatures(),
+    supabase.from('products').select('id, name, image_url, featured_image_url, product_images(image_url)').order('name', { ascending: true }),
   ])
+
+  const products = (productsResult.data || []).map((p: any) => ({
+    id: p.id,
+    name: p.name,
+    image_url: p.featured_image_url || p.product_images?.[0]?.image_url || p.image_url || null
+  }))
 
   return (
     <div className="space-y-6">
@@ -23,6 +33,7 @@ export default async function AdminFeaturedProductPage() {
       <FeaturedProductManager
         initialConfig={config}
         initialFeatures={features}
+        productList={products}
       />
     </div>
   )

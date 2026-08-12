@@ -59,7 +59,16 @@ export async function createHeroSlide(imageUrl: string) {
 
 export async function updateHeroSlide(
   id: string,
-  fields: { title?: string | null; subtitle?: string | null; button_text?: string | null; button_link?: string | null }
+  fields: {
+    title?: string | null
+    title_line2?: string | null
+    badge_text?: string | null
+    subtitle?: string | null
+    button_text?: string | null
+    button_link?: string | null
+    secondary_button_text?: string | null
+    secondary_button_link?: string | null
+  }
 ) {
   const supabase = await createClient()
   const isAdmin = await checkAdminAuth(supabase)
@@ -133,6 +142,65 @@ export async function moveHeroSlide(id: string, direction: 'up' | 'down') {
   ])
 
   if (err1 || err2) return { success: false, error: (err1 || err2)?.message }
+
+  revalidatePath('/', 'layout')
+  revalidatePath('/admin/hero-slides')
+  return { success: true }
+}
+
+const HERO_SETTINGS_ID = 'global-hero-settings'
+
+export type HeroSettings = {
+  id: string
+  badge_text: string | null
+  fallback_title_line1: string | null
+  fallback_title_line2: string | null
+  fallback_subtitle: string | null
+  secondary_button_text: string | null
+  secondary_button_link: string | null
+  trust_tag_1: string | null
+  trust_tag_2: string | null
+  trust_tag_3: string | null
+  testimonial_quote: string | null
+  testimonial_author: string | null
+  testimonial_initial: string | null
+  new_badge_label: string | null
+  bestseller_badge_label: string | null
+  trust_item_1_title: string | null
+  trust_item_1_desc: string | null
+  trust_item_2_title: string | null
+  trust_item_2_desc: string | null
+  trust_item_3_title: string | null
+  trust_item_3_desc: string | null
+  trust_item_4_title: string | null
+  trust_item_4_desc: string | null
+  trust_item_5_title: string | null
+  trust_item_5_desc: string | null
+}
+
+export async function getHeroSettings(): Promise<HeroSettings | null> {
+  const supabase = await createClient()
+
+  const { data } = await supabase
+    .from('hero_settings')
+    .select('*')
+    .eq('id', HERO_SETTINGS_ID)
+    .maybeSingle()
+
+  return data || null
+}
+
+export async function updateHeroSettings(fields: Partial<Omit<HeroSettings, 'id'>>) {
+  const supabase = await createClient()
+  const isAdmin = await checkAdminAuth(supabase)
+  if (!isAdmin) return { success: false, error: 'Unauthorized' }
+
+  const { error } = await supabase
+    .from('hero_settings')
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq('id', HERO_SETTINGS_ID)
+
+  if (error) return { success: false, error: error.message }
 
   revalidatePath('/', 'layout')
   revalidatePath('/admin/hero-slides')

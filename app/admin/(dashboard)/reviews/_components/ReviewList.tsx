@@ -9,7 +9,8 @@ type Review = {
   product_id: string
   user_id: string
   rating: number
-  review_text: string | null
+  comment: string | null
+  image_urls?: string | null
   is_approved: boolean
   created_at: string
   products: { name: string } | null
@@ -18,6 +19,7 @@ type Review = {
 
 export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
   const [isProcessing, setIsProcessing] = useState<string | null>(null)
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null)
 
   async function handleApprove(id: string) {
     if (!confirm('Approve this review? It will become visible on the product page.')) return
@@ -104,9 +106,18 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                   </div>
                 </td>
                 <td className="p-4 max-w-xs">
-                  <p className="text-sm text-stone-600 truncate" title={review.review_text || ''}>
-                    {review.review_text || <span className="italic text-stone-400">No text</span>}
+                  <p className="text-sm text-stone-600 truncate" title={review.comment || ''}>
+                    {review.comment || <span className="italic text-stone-400">No text</span>}
                   </p>
+                  {review.comment && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedReview(review)}
+                      className="text-[10px] font-bold text-stone-500 hover:text-rose-500 bg-stone-50 hover:bg-rose-50 px-2 py-0.5 rounded-md mt-1.5 transition-colors border border-stone-200/40"
+                    >
+                      See Details
+                    </button>
+                  )}
                   <div className="text-xs text-stone-400 mt-1">
                     {new Date(review.created_at).toLocaleDateString()}
                   </div>
@@ -138,6 +149,90 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
           </tbody>
         </table>
       </div>
+
+      {/* Review Details Modal Popup */}
+      {selectedReview && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full border border-stone-100 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+            <button
+              type="button"
+              onClick={() => setSelectedReview(null)}
+              className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 font-bold text-lg p-1"
+            >
+              ✕
+            </button>
+            
+            <h3 className="font-semibold text-lg text-stone-900 mb-4 pb-2 border-b border-stone-100">
+              Review Details
+            </h3>
+            
+            <div className="space-y-4">
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Customer</span>
+                <p className="font-semibold text-stone-800">{selectedReview.profiles?.full_name || 'Anonymous'}</p>
+                <p className="text-xs text-stone-500">{selectedReview.profiles?.email || ''}</p>
+              </div>
+              
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Product</span>
+                <p className="font-semibold text-stone-800">{selectedReview.products?.name || 'Unknown Product'}</p>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Rating</span>
+                <div className="flex items-center gap-0.5 mt-1">
+                  {[...Array(5)].map((_, i) => (
+                    <Star 
+                      key={i} 
+                      className={`w-4 h-4 ${i < selectedReview.rating ? 'fill-orange-400 text-orange-400' : 'text-stone-200'}`} 
+                    />
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Comment</span>
+                <p className="text-sm text-stone-700 whitespace-pre-wrap mt-1 bg-stone-50 p-4 rounded-2xl border border-stone-100 font-medium">
+                  {selectedReview.comment || <span className="italic text-stone-400">No review text provided.</span>}
+                </p>
+              </div>
+
+              {selectedReview.image_urls && (
+                <div>
+                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1.5">Attached Photos</span>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedReview.image_urls.split(',').map((url, idx) => (
+                      <a
+                        key={idx}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative w-16 h-16 rounded-xl overflow-hidden border border-stone-200 shadow-xs hover:scale-105 transition-all block shrink-0"
+                      >
+                        <img src={url} alt={`Customer attachment ${idx + 1}`} className="w-full h-full object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="text-[10px] text-stone-400">
+                Submitted on {new Date(selectedReview.created_at).toLocaleString()}
+              </div>
+            </div>
+            
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedReview(null)}
+                className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold uppercase tracking-wider rounded-xl transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

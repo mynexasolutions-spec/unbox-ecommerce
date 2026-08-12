@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import { sendBrevoEmail, otpEmailHtml, resetPasswordEmailHtml } from '@/lib/brevo'
 
 export type AuthResult = {
   error?: string
@@ -23,14 +24,34 @@ export async function login(
     return { error: 'Email and password are required' }
   }
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
 
-  if (error) {
+  if (error || !data?.user) {
     return { error: 'Invalid email or password' }
   }
+
+  // Get user profile role
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', data.user.id)
+    .maybeSingle()
+
+  const cookieStore = await cookies()
+  cookieStore.set('gulshan-user-session', JSON.stringify({
+    id: data.user.id,
+    email: data.user.email,
+    full_name: profile?.full_name || 'Customer',
+    role: profile?.role || 'customer'
+  }), {
+    path: '/',
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 30 * 24 * 60 * 60 // 30 days
+  })
 
   const redirectTo = formData.get('redirect_to') as string
   revalidatePath('/', 'layout')
@@ -75,29 +96,44 @@ export async function register(
   }
 
   // Fallback profile insert in case trigger doesn't exist
+  let finalProfile: any = null
   try {
     if (newUser?.user) {
-      await supabase.from('profiles').insert({
+      const { data: insertedProfile } = await supabase.from('profiles').insert({
         id: newUser.user.id,
         email,
         full_name: fullName,
         phone: phone || null,
         role: 'customer',
-      })
+      }).select('*').single()
+      finalProfile = insertedProfile
     }
   } catch (e) {
     // Suppress if trigger handled it
   }
 
   // 2. Sign in with standard client to establish browser sessions
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const { data: sessionData, error: signInError } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
 
-  if (signInError) {
+  if (signInError || !sessionData?.user) {
     return { error: 'Account created but failed to log in automatically.' }
   }
+
+  const cookieStore = await cookies()
+  cookieStore.set('gulshan-user-session', JSON.stringify({
+    id: sessionData.user.id,
+    email: sessionData.user.email,
+    full_name: finalProfile?.full_name || fullName,
+    role: 'customer'
+  }), {
+    path: '/',
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 30 * 24 * 60 * 60 // 30 days
+  })
 
   const redirectTo = formData.get('redirect_to') as string
   revalidatePath('/', 'layout')
@@ -149,77 +185,17 @@ export async function sendEmailOtp(
     return { error: 'Failed to generate verification code. Please try again.' }
   }
 
-  const brevoApiKey = process.env.BREVO_API_KEY
-  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'noreply@unboxsociety.com'
-  const senderName = process.env.BREVO_SENDER_NAME || 'Unbox Society'
+  const emailResult = await sendBrevoEmail({
+    to: email,
+    subject: 'Your Verification Code - Unbox Society',
+    html: otpEmailHtml(otp),
+  })
 
-  if (!brevoApiKey) {
-    console.log(`[DEV MODE OTP] Email: ${email}, OTP: ${otp}`)
-    return { success: true }
+  if (emailResult.error) {
+    return { error: emailResult.error }
   }
 
-  try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': brevoApiKey,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        sender: { name: senderName, email: senderEmail },
-        to: [{ email }],
-        subject: 'Your Verification Code - Unbox Society',
-        htmlContent: `
-          <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px; border: 1px solid #FFE0E6; border-radius: 24px; background-color: #FFFBF7; text-align: center; box-shadow: 0 4px 20px rgba(45,52,54,0.025);">
-            <!-- Logo Header -->
-            <div style="margin-bottom: 24px;">
-              <h1 style="color: #FF6B81; font-size: 26px; font-weight: bold; letter-spacing: 2px; margin: 0; font-family: Georgia, serif;">unbox SOCIETY</h1>
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid #FFE0E6; margin: 24px 0;" />
-
-            <!-- Message Heading -->
-            <h2 style="color: #2D3436; font-size: 20px; font-weight: bold; margin-bottom: 8px;">Verification Code</h2>
-            <p style="color: #2D3436; opacity: 0.8; font-size: 14px; line-height: 1.6; margin-top: 0; max-width: 380px; margin-left: auto; margin-right: auto;">
-              Please enter the 6-digit OTP code below to secure your login session.
-            </p>
-
-            <!-- OTP Block -->
-            <div style="margin: 32px 0;">
-              <div style="display: inline-block; font-size: 34px; font-weight: bold; letter-spacing: 8px; color: #FF6B81; padding: 16px 32px; border: 1.5px solid #FDCB6E; border-radius: 16px; background-color: #FDE8ED; text-shadow: 0 1px 0 #fff; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">
-                ${otp}
-              </div>
-            </div>
-
-            <!-- Expiry notice -->
-            <p style="color: #2D3436; opacity: 0.6; font-size: 12px; line-height: 1.5; margin: 24px 0;">
-              This verification code is valid for <strong style="color: #2D3436;">10 minutes</strong>.<br />
-              If you did not request this verification, please ignore this email.
-            </p>
-
-            <hr style="border: 0; border-top: 1px solid #FFE0E6; margin: 24px 0;" />
-
-            <!-- Footer -->
-            <p style="color: #E8A33D; opacity: 0.8; font-size: 11px; margin: 0;">
-              &copy; ${new Date().getFullYear()} Unbox Society. All rights reserved.
-            </p>
-          </div>
-        `
-      })
-    })
-
-    if (!response.ok) {
-      const errText = await response.text()
-      console.error('Brevo API Error:', errText)
-      return { error: 'Failed to send verification email.' }
-    }
-
-    return { success: true }
-  } catch (e: any) {
-    console.error('Email Send Error:', e)
-    return { error: 'Failed to send verification email: ' + e.message }
-  }
+  return { success: true }
 }
 
 export async function verifyEmailOtp(
@@ -503,5 +479,101 @@ export async function logout() {
   await supabase.auth.signOut()
   revalidatePath('/', 'layout')
   redirect('/login')
+}
+
+export async function requestPasswordReset(
+  _prevState: any,
+  formData: FormData
+): Promise<AuthResult & { message?: string }> {
+  const email = formData.get('email') as string
+  if (!email) return { error: 'Email address is required.' }
+
+  const supabase = await createClient()
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle()
+
+  if (!profile) return { error: 'No account found with this email.' }
+
+  const token = require('crypto').randomBytes(32).toString('hex')
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString()
+
+  // Use service role key to insert token since it is secure metadata
+  const { createAdminClient } = await import('@/lib/supabase/admin')
+  const admin = createAdminClient()
+
+  // Delete previous reset tokens for this email
+  await admin.from('password_reset_tokens').delete().eq('email', email)
+
+  const { error: dbError } = await admin
+    .from('password_reset_tokens')
+    .insert({ token, email, expires_at: expiresAt })
+
+  if (dbError) {
+    console.error('Password reset token DB save error:', dbError)
+    return { error: 'Failed to initiate password reset. Please try again.' }
+  }
+
+  const resetLink = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/reset-password?token=${token}`
+  const emailResult = await sendBrevoEmail({
+    to: email,
+    subject: 'Reset your Unbox Society password',
+    html: resetPasswordEmailHtml(resetLink),
+  })
+
+  if (emailResult.error) return { error: emailResult.error }
+
+  return { success: true, message: 'A password reset link has been sent to your email.' }
+}
+
+export async function resetPasswordAction(
+  _prevState: any,
+  formData: FormData
+): Promise<AuthResult> {
+  const token = formData.get('token') as string
+  const password = formData.get('password') as string
+  const confirmPassword = formData.get('confirm_password') as string
+
+  if (!token) return { error: 'Invalid or missing reset token.' }
+  if (!password || password.length < 6) return { error: 'Password must be at least 6 characters.' }
+  if (password !== confirmPassword) return { error: 'Passwords do not match.' }
+
+  const { createAdminClient } = await import('@/lib/supabase/admin')
+  const admin = createAdminClient()
+
+  // Retrieve token record
+  const { data: record, error: tokenError } = await admin
+    .from('password_reset_tokens')
+    .select('*')
+    .eq('token', token)
+    .maybeSingle()
+
+  if (tokenError || !record) return { error: 'Invalid or expired reset link.' }
+
+  const isExpired = new Date(record.expires_at).getTime() < Date.now()
+  if (isExpired) {
+    await admin.from('password_reset_tokens').delete().eq('token', token)
+    return { error: 'Reset link has expired. Please request a new one.' }
+  }
+
+  // Update user password in Auth
+  const adminAuth = admin.auth.admin
+  const { data: userList } = await adminAuth.listUsers()
+  const user = userList?.users.find((u: any) => u.email?.toLowerCase() === record.email.toLowerCase())
+
+  if (!user) return { error: 'User account not found.' }
+
+  const { error: updateError } = await adminAuth.updateUserById(user.id, { password })
+  if (updateError) {
+    console.error('Password update auth error:', updateError)
+    return { error: 'Failed to update password: ' + updateError.message }
+  }
+
+  // Clean up token
+  await admin.from('password_reset_tokens').delete().eq('token', token)
+
+  return { success: true }
 }
 

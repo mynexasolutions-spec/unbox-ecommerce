@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Eye, Search, Filter } from 'lucide-react'
 
 export const metadata = {
@@ -10,16 +11,40 @@ export default async function AdminOrdersPage() {
   const supabase = await createClient()
 
   // Fetch all orders with user profile info
-  const { data: orders } = await supabase
+  const { data: orders, error: ordersError } = await supabase
     .from('orders')
     .select(`
       *,
       profiles:user_id (
         full_name,
         email
-      )
+      ),
+      order_items ( product_id, product_name )
     `)
     .order('created_at', { ascending: false })
+
+  if (ordersError) {
+    console.error('Failed to load orders:', ordersError)
+  }
+
+  // order_items.product_id has no DB foreign key to products (some legacy/mock
+  // rows may not resolve), so look product images up separately rather than embedding.
+  const productIds = Array.from(
+    new Set((orders || []).flatMap((o: any) => (o.order_items || []).map((i: any) => i.product_id)).filter(Boolean))
+  )
+
+  let productsById: Record<string, { image_url: string | null }> = {}
+  if (productIds.length > 0) {
+    const { data: productsData } = await supabase
+      .from('products')
+      .select('id, featured_image_url, product_images ( image_url )')
+      .in('id', productIds)
+
+    productsById = (productsData || []).reduce((acc: any, p: any) => {
+      acc[p.id] = { image_url: p.product_images?.[0]?.image_url || p.featured_image_url || null }
+      return acc
+    }, {})
+  }
 
   return (
     <div className="space-y-6">
@@ -52,6 +77,7 @@ export default async function AdminOrdersPage() {
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-stone-50 text-stone-500 uppercase tracking-wider text-xs border-b border-stone-200/60">
               <tr>
+                <th className="px-6 py-4 font-semibold">Product</th>
                 <th className="px-6 py-4 font-semibold">Order</th>
                 <th className="px-6 py-4 font-semibold">Date</th>
                 <th className="px-6 py-4 font-semibold">Customer</th>
@@ -64,13 +90,35 @@ export default async function AdminOrdersPage() {
             <tbody className="divide-y divide-stone-100">
               {!orders || orders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-stone-500">
+                  <td colSpan={8} className="px-6 py-12 text-center text-stone-500">
                     No orders found.
                   </td>
                 </tr>
               ) : (
                 orders.map((order: any) => (
                   <tr key={order.id} className="hover:bg-stone-50/50 transition-colors group">
+                    <td className="px-6 py-4">
+                      {(() => {
+                        const items = order.order_items || []
+                        const firstImage = items[0]?.product_id ? productsById[items[0].product_id]?.image_url : null
+                        return (
+                          <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-stone-200 bg-stone-100">
+                            {firstImage ? (
+                              <Image src={firstImage} alt={items[0]?.product_name || 'Product'} fill className="object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-stone-300 text-[9px] font-medium">
+                                IMG
+                              </div>
+                            )}
+                            {items.length > 1 && (
+                              <span className="absolute -bottom-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[9px] font-bold flex items-center justify-center border border-white">
+                                +{items.length - 1}
+                              </span>
+                            )}
+                          </div>
+                        )
+                      })()}
+                    </td>
                     <td className="px-6 py-4">
                       <span className="font-semibold text-stone-900">{order.order_number}</span>
                     </td>

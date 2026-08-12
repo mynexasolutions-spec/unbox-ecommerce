@@ -13,32 +13,33 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false)
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FBF7F0] relative overflow-hidden">
-      {/* Decorative background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#F3EADC] via-[#FBF7F0] to-[#FBF7F0]" />
-      <div className="absolute top-1/4 -left-32 w-64 h-64 bg-teal-800/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 -right-32 w-80 h-80 bg-teal-800/5 rounded-full blur-3xl" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF5F7] to-[#FFE3E8] relative overflow-hidden">
+      {/* Decorative background glows */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/4 -left-32 w-80 h-80 bg-gold/15 rounded-full blur-[140px] animate-pulse" />
+        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-gold/15 rounded-full blur-[140px] animate-pulse" />
+      </div>
  
       <div className="relative z-10 w-full max-w-md px-4">
-        <div className="bg-white rounded-2xl shadow-card border border-[#E6DAC4] p-8">
+        <div className="backdrop-blur-md bg-white/80 rounded-3xl border border-cream-line/80 p-8 shadow-[0_25px_60px_-15px_rgba(255,94,132,0.12)]">
           {/* Admin branding */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-teal-700 to-teal-800 rounded-xl mb-4 shadow-lg shadow-teal-700/20">
-              <Shield className="w-7 h-7 text-white" />
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-gold/10 border border-gold/30 rounded-xl mb-4 shadow-[0_0_15px_rgba(255,94,132,0.2)]">
+              <Shield className="w-6 h-6 text-gold drop-shadow-[0_0_6px_rgba(255,94,132,0.6)]" />
             </div>
-            <h1 className="text-2xl font-bold text-ink">Admin Dashboard</h1>
-            <p className="text-ink/60 mt-1 text-sm">
+            <h1 className="font-display font-extrabold text-2xl tracking-wide">
+              <span className="gradient-gold-text drop-shadow-[0_0_20px_rgba(255,94,132,0.2)]">Admin Dashboard</span>
+            </h1>
+            <p className="text-ink/60 mt-1.5 text-xs font-semibold uppercase tracking-wider">
               Unbox Society — Management Portal
             </p>
           </div>
  
           {/* Error message */}
           {state.error && (
-            <div className="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
-              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-              {state.error}
+            <div className="mb-6 p-3 rounded-xl bg-red-950/40 border border-red-900/40 text-red-400 text-sm flex items-start gap-2">
+              <span className="font-semibold mt-0.5">Error:</span>
+              <p>{state.error}</p>
             </div>
           )}
  
@@ -50,7 +51,7 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-sm font-medium text-ink/80 mb-1.5"
+                className="block text-sm font-semibold text-ink/80 mb-1.5"
               >
                 Email Address
               </label>
@@ -61,14 +62,14 @@ export default function AdminLoginPage() {
                 autoComplete="email"
                 required
                 placeholder="admin@unboxsociety.com"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E6DAC4] bg-white text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-teal-700/40 focus:border-teal-700 transition-all duration-200"
+                className="w-full px-4 py-3 rounded-xl border border-cream-line bg-cream text-ink placeholder:text-ink/30 focus:outline-none focus:border-gold transition-colors duration-200"
               />
             </div>
  
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-sm font-medium text-ink/80 mb-1.5"
+                className="block text-sm font-semibold text-ink/80 mb-1.5"
               >
                 Password
               </label>
@@ -80,7 +81,7 @@ export default function AdminLoginPage() {
                   autoComplete="current-password"
                   required
                   placeholder="••••••••"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E6DAC4] bg-white text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-teal-700/40 focus:border-teal-700 transition-all duration-200 pr-11"
+                  className="w-full px-4 py-3 rounded-xl border border-cream-line bg-cream text-ink placeholder:text-ink/30 focus:outline-none focus:border-gold transition-colors duration-200 pr-11"
                 />
                 <button
                   type="button"
@@ -99,13 +100,13 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={pending}
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-teal-700 to-teal-800 text-white font-semibold rounded-xl shadow-md shadow-teal-700/20 hover:shadow-lg hover:shadow-teal-700/30 hover:from-teal-800 hover:to-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-700/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
+              className="group relative overflow-hidden w-full h-[52px] rounded-xl bg-gold text-cream text-[13px] sm:text-sm font-black hover:bg-gold-light transition-all duration-300 shadow-md shadow-gold/10 hover:shadow-gold/25 flex items-center justify-center gap-2 hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {pending ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-cream/30 border-t-cream rounded-full animate-spin" />
               ) : (
                 <>
-                  <Shield className="w-4.5 h-4.5" />
+                  <Shield className="w-4.5 h-4.5 text-cream" />
                   Access Dashboard
                 </>
               )}
@@ -114,5 +115,5 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

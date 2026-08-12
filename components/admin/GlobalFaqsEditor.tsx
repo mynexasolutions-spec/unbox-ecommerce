@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Trash2, GripVertical } from 'lucide-react'
-import { addGlobalFaq, updateGlobalFaq, deleteGlobalFaq, updateGlobalFaqOrders } from '@/actions/global_faqs'
+import { Plus, Trash2, GripVertical, Save } from 'lucide-react'
+import { addGlobalFaq, updateGlobalFaq, deleteGlobalFaq, updateGlobalFaqOrders, saveFaqSectionConfig } from '@/actions/global_faqs'
 
 type Faq = {
   id: string
@@ -11,10 +11,32 @@ type Faq = {
   display_order: number
 }
 
-export function GlobalFaqsEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
+interface GlobalFaqsEditorProps {
+  initialFaqs: Faq[];
+  faqSectionConfig?: { eyebrow: string; title: string; subtitle: string };
+}
+
+export function GlobalFaqsEditor({ initialFaqs, faqSectionConfig }: GlobalFaqsEditorProps) {
   const [faqs, setFaqs] = useState<Faq[]>(initialFaqs)
   const [isAdding, setIsAdding] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  // FAQ headings state
+  const [eyebrow, setEyebrow] = useState(faqSectionConfig?.eyebrow || '★ HAVE A QUESTION?')
+  const [title, setTitle] = useState(faqSectionConfig?.title || 'GOT QUESTIONS?')
+  const [subtitle, setSubtitle] = useState(faqSectionConfig?.subtitle || 'Everything you need to know before you surprise your favorite person.')
+  const [savingConfig, setSavingConfig] = useState(false)
+
+  async function handleSaveConfig() {
+    setSavingConfig(true)
+    const res = await saveFaqSectionConfig(eyebrow, title, subtitle)
+    if (res.success) {
+      alert('FAQ Section headers saved successfully!')
+    } else {
+      alert('Error saving section headers: ' + res.error)
+    }
+    setSavingConfig(false)
+  }
 
   async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -89,12 +111,67 @@ export function GlobalFaqsEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
+      {/* FAQ Section Header Configuration */}
+      <div className="border border-stone-200 rounded-xl p-5 bg-stone-50/50 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold leading-7 text-gray-900">FAQ Section Header Customizer</h2>
+          <p className="mt-1 text-xs text-gray-500">
+            Customize the eyebrow text, main title, and description displayed above the FAQ accordion items on the homepage.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">Eyebrow Badge</label>
+            <input
+              type="text"
+              value={eyebrow}
+              onChange={(e) => setEyebrow(e.target.value)}
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm border py-2 px-3 bg-white"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">Main Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm border py-2 px-3 bg-white"
+              required
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">Subtitle Description</label>
+            <textarea
+              rows={2}
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm border py-2 px-3 bg-white"
+              required
+            />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSaveConfig}
+            disabled={savingConfig}
+            className="inline-flex items-center gap-x-1.5 rounded-md bg-teal-800 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50"
+          >
+            <Save className="h-4.5 w-4.5" />
+            {savingConfig ? "Saving Headers..." : "Save Headers"}
+          </button>
+        </div>
+      </div>
+
+      <div className="border-t border-stone-200 my-6" />
+
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold leading-7 text-gray-900">Global FAQs</h2>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
-            These FAQs will be shown on any product that has "Use Global FAQs" enabled.
+          <h2 className="text-base font-semibold leading-7 text-gray-900">FAQ Question Items</h2>
+          <p className="mt-1 text-xs text-gray-500">
+            Add, update, delete or rearrange the individual accordion questions.
           </p>
         </div>
         <button
@@ -103,7 +180,7 @@ export function GlobalFaqsEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
           className="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
         >
           <Plus className="-ml-0.5 h-5 w-5" />
-          Add Global FAQ
+          Add FAQ Item
         </button>
       </div>
 

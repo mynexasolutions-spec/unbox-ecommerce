@@ -42,7 +42,8 @@ export default async function ShopPage({
   const { data: categoriesData } = await supabase
     .from("categories")
     .select("*")
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
 
   const colorGroupCounts = (productsData || []).reduce((acc: any, p: any) => {
     if (p.color_group_id) acc[p.color_group_id] = (acc[p.color_group_id] || 0) + 1;
@@ -55,6 +56,7 @@ export default async function ShopPage({
     slug: p.slug,
     category_id: p.category_id,
     image_url: p.product_images?.[0]?.image_url || p.featured_image_url || "/image.png",
+    images: (p.product_images || []).map((img: any) => img.image_url).filter(Boolean),
     price: p.product_variants?.[0]?.price || p.price || 0,
     oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined,
     badge: p.badge,
@@ -71,21 +73,28 @@ export default async function ShopPage({
       <main className="min-h-screen bg-cream">
         
         {/* Shop Hero Banner */}
-        <section className="relative w-full h-[220px] md:h-[300px] bg-emerald-deep flex items-center justify-center overflow-hidden border-b border-cream-line">
-          <div className="absolute inset-0 bg-gradient-to-tr from-ink/90 via-emerald-deep/70 to-ink/90" />
-          <span className="absolute -bottom-6 right-8 text-[7rem] opacity-20 select-none rotate-[8deg]">🧸</span>
+        <section className="grain relative w-full py-16 md:py-24 flex items-center justify-center overflow-hidden bg-cream bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(255,94,132,0.12),transparent_70%)] border-b border-cream-line/30">
+          {/* Ambient glows */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute top-[-20%] left-[-8%] w-[420px] h-[420px] rounded-full bg-gold/15 blur-[130px] animate-floatSlow" />
+            <div
+              className="absolute bottom-[-25%] right-[-8%] w-[460px] h-[460px] rounded-full bg-emerald/10 blur-[140px] animate-floatSlow"
+              style={{ animationDelay: "-3s" }}
+            />
+          </div>
+          <span className="absolute -bottom-6 right-8 text-[7rem] opacity-10 select-none rotate-[8deg] pointer-events-none">🧸</span>
 
           <div className="relative z-10 text-center px-5">
-            <div className="eyebrow justify-center inline-flex items-center gap-2 mb-3 text-gold-light">
-              <span className="h-px w-6 bg-gold" />
+            <div className="eyebrow justify-center inline-flex items-center gap-2 mb-3">
+              <span className="h-px w-6 bg-gold/50" />
               Complete Collection
-              <span className="h-px w-6 bg-gold" />
+              <span className="h-px w-6 bg-gold/50" />
             </div>
-            <h1 className="font-display font-bold text-3xl md:text-5xl text-cream tracking-wide">
-              Shop The Fun
+            <h1 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl tracking-wide">
+              <span className="gradient-gold-text drop-shadow-[0_0_25px_rgba(255,94,132,0.25)]">Gifts for Your Favorite Person</span>
             </h1>
-            <p className="mt-4 text-cream/70 font-body text-sm md:text-base max-w-lg mx-auto">
-              Fun finds, gifts & little things worth unboxing.
+            <p className="mt-4 text-ink/65 font-body text-sm md:text-base max-w-xl mx-auto leading-relaxed font-light">
+              Thoughtful surprises, cute tokens & cozy gifts handpacked to close the distance between you and your partner.
             </p>
           </div>
         </section>

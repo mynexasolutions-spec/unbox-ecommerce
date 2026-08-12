@@ -2,9 +2,9 @@ import { Sparkles } from "lucide-react";
 import type { Coupon } from "@/actions/admin/coupons";
 
 const cardStyles = [
-  { bg: "bg-[#e8f5e9]", border: "border-[#81c784]", val: "text-[#2e7d32]" },
-  { bg: "bg-[#ffebee]", border: "border-[#ef9a9a]", val: "text-[#c62828]" },
-  { bg: "bg-[#fffde7]", border: "border-[#fff59d]", val: "text-[#f57f17]" },
+  { bg: "bg-[#122016]", border: "border-[#3d7a45]", val: "text-[#6fcf7a]" },
+  { bg: "bg-[#22141a]", border: "border-[#8a3d3d]", val: "text-[#e57373]" },
+  { bg: "bg-[#241d10]", border: "border-cream-line", val: "text-gold" },
 ];
 
 function formatValue(coupon: Coupon) {
@@ -16,7 +16,7 @@ export default function CouponsBanner({ coupons = [] }: { coupons?: Coupon[] }) 
   if (activeCoupons.length === 0) return null;
 
   return (
-    <section className="py-8 px-5 md:px-[8%] text-center bg-[#fffdf9] mb-8 md:mb-12">
+    <section className="py-8 px-5 md:px-[8%] text-center bg-cream mb-8 md:mb-12">
       <div className="max-w-wrap mx-auto">
         <h3 className="font-display font-semibold text-lg md:text-xl text-ink tracking-wide mb-5">
           PREPAID ORDERS GET EXTRA DISCOUNT
@@ -33,7 +33,7 @@ export default function CouponsBanner({ coupons = [] }: { coupons?: Coupon[] }) 
                   <div className={`font-extrabold text-lg ${style.val}`}>{formatValue(coupon)}</div>
                   <div className="text-xs text-ink/60">ON ORDERS ABOVE ₹{coupon.min_purchase}</div>
                 </div>
-                <div className="bg-black/[0.06] px-2 py-1 rounded text-[11px] font-bold tracking-wider">
+                <div className="bg-black/25 px-2 py-1 rounded text-[11px] font-bold tracking-wider text-ink">
                   {coupon.code}
                 </div>
               </div>

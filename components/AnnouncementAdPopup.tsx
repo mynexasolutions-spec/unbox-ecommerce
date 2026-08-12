@@ -65,7 +65,7 @@ export default function AnnouncementAdPopup({
         <button
           onClick={close}
           aria-label="Close ad"
-          className="absolute -top-3 -right-3 z-10 h-9 w-9 rounded-full bg-white text-ink shadow-lg flex items-center justify-center hover:bg-cream-deep transition-colors"
+          className="absolute -top-3 -right-3 z-10 h-9 w-9 rounded-full bg-cream-deep border border-cream-line text-ink shadow-lg flex items-center justify-center hover:bg-cream-line transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

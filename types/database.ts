@@ -70,6 +70,14 @@ export interface Product {
   featured_image_url: string | null
   color_group_id: string | null
   color_hex: string | null
+  show_bundle_checkout?: boolean
+  bundle_buy2_text?: string | null
+  bundle_buy1_text?: string | null
+  bundle_buy1_discount?: number | null
+  gift_wrap_price?: number | null
+  stock_alert_text?: string | null
+  video_urls?: string | null
+  video_caption?: string | null
 }
 
 // ─── Product Variants ────────────────────────────────────────
@@ -194,6 +202,11 @@ export interface Announcement {
   id: string
   message: string
   is_active: boolean
+  image_enabled: boolean
+  image_url_desktop: string | null
+  image_url_mobile: string | null
+  image_link_url: string | null
+  marquee_text: string | null
   created_at: string
-  updated_at: string
+  updated_at: string | null
 }

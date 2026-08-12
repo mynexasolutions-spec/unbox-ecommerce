@@ -3,11 +3,14 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
+const FAQ_CONFIG_ID = '00000000-0000-0000-0000-000000000000'
+
 export async function getGlobalFaqs() {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('global_faqs')
     .select('*')
+    .neq('id', FAQ_CONFIG_ID)
     .order('display_order', { ascending: true })
 
   if (error) {
@@ -16,6 +19,77 @@ export async function getGlobalFaqs() {
   }
 
   return { success: true, data }
+}
+
+export async function getFaqSectionConfig() {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('global_faqs')
+    .select('*')
+    .eq('id', FAQ_CONFIG_ID)
+    .single()
+
+  if (error || !data) {
+    return {
+      eyebrow: '★ HAVE A QUESTION?',
+      title: 'GOT QUESTIONS?',
+      subtitle: 'Everything you need to know before you surprise your favorite person.'
+    }
+  }
+
+  try {
+    const parsed = JSON.parse(data.answer)
+    return {
+      eyebrow: data.question || '★ HAVE A QUESTION?',
+      title: parsed.title || 'GOT QUESTIONS?',
+      subtitle: parsed.subtitle || 'Everything you need to know before you surprise your favorite person.'
+    }
+  } catch (e) {
+    return {
+      eyebrow: data.question || '★ HAVE A QUESTION?',
+      title: 'GOT QUESTIONS?',
+      subtitle: data.answer || 'Everything you need to know before you surprise your favorite person.'
+    }
+  }
+}
+
+export async function saveFaqSectionConfig(eyebrow: string, title: string, subtitle: string) {
+  const supabase = await createClient()
+  
+  // Check if it exists
+  const { data: existing } = await supabase
+    .from('global_faqs')
+    .select('id')
+    .eq('id', FAQ_CONFIG_ID)
+    .single()
+
+  const payload = {
+    question: eyebrow,
+    answer: JSON.stringify({ title, subtitle }),
+    display_order: -9999
+  }
+
+  let error;
+  if (existing) {
+    const res = await supabase
+      .from('global_faqs')
+      .update(payload)
+      .eq('id', FAQ_CONFIG_ID)
+    error = res.error
+  } else {
+    const res = await supabase
+      .from('global_faqs')
+      .insert([{ id: FAQ_CONFIG_ID, ...payload }])
+    error = res.error
+  }
+
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/admin/settings/faqs')
+  return { success: true }
 }
 
 export async function addGlobalFaq(formData: FormData) {

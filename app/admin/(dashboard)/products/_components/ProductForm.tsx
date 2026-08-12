@@ -1,13 +1,14 @@
 'use client'
 
-import { useTransition, useActionState } from 'react'
+import { useTransition, useActionState, useState } from 'react'
 import {
   createProduct,
   updateProduct,
   type ActionResult,
 } from '@/actions/products'
 import Link from 'next/link'
-import { Save, ArrowLeft } from 'lucide-react'
+import { Save, ArrowLeft, Upload, Trash, Sparkles } from 'lucide-react'
+import { CldUploadWidget } from 'next-cloudinary'
 import type { Category, Product } from '@/types/database'
 
 type OtherProduct = Pick<Product, 'id' | 'name' | 'color_group_id'>
@@ -27,6 +28,22 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
     {}
   )
   const [pending, startTransition] = useTransition()
+
+  const [videoUrls, setVideoUrls] = useState<string[]>(
+    product?.video_urls
+      ? product.video_urls.split(',').map((s) => s.trim()).filter(Boolean)
+      : []
+  )
+
+  const handleVideoUploadSuccess = (result: any) => {
+    if (result.info && result.info.secure_url) {
+      setVideoUrls((prev) => [...prev, result.info.secure_url])
+    }
+  }
+
+  const handleRemoveVideo = (idxToRemove: number) => {
+    setVideoUrls((prev) => prev.filter((_, idx) => idx !== idxToRemove))
+  }
 
   return (
     <form
@@ -182,6 +199,159 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
             </div>
           </div>
 
+          {/* Spotlight & Bundle Settings */}
+          <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
+            <h2 className="text-base font-semibold text-stone-900">
+              Spotlight & Bundle Checkout Settings
+            </h2>
+            
+            <div className="flex items-center gap-3">
+              <input
+                id="show-bundle-checkout"
+                name="show_bundle_checkout"
+                type="checkbox"
+                defaultChecked={product?.show_bundle_checkout ?? false}
+                className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+              />
+              <label
+                htmlFor="show-bundle-checkout"
+                className="text-sm font-semibold text-stone-700 cursor-pointer"
+              >
+                Enable Buy 1 / Buy 2 Bundle Funnel on this product page
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Stock Urgency Warning Text</label>
+                <input
+                  name="stock_alert_text"
+                  type="text"
+                  defaultValue={product?.stock_alert_text ?? 'Fast Selling! Only a few left in stock.'}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Gift Wrap Fee (₹)</label>
+                <input
+                  name="gift_wrap_price"
+                  type="number"
+                  defaultValue={product?.gift_wrap_price ?? 100}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 2 Bundle Button Text</label>
+                <input
+                  name="bundle_buy2_text"
+                  type="text"
+                  defaultValue={product?.bundle_buy2_text ?? 'BUY 2 (GET FREE SURPRISE GIFT)'}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 1 Bundle Button Text</label>
+                <input
+                  name="bundle_buy1_text"
+                  type="text"
+                  defaultValue={product?.bundle_buy1_text ?? 'BUY 1 ( 20% FLAT OFF )'}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 1 Flat Discount Percentage (%)</label>
+                <input
+                  name="bundle_buy1_discount"
+                  type="number"
+                  min="0"
+                  max="100"
+                  defaultValue={product?.bundle_buy1_discount ?? 20}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Video Showcase Settings */}
+          <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
+            <h2 className="text-base font-semibold text-stone-900">
+              Video Showcase Settings (Reels / TikTok Carousel)
+            </h2>
+            <p className="text-xs text-stone-400 -mt-2">
+              Upload a dynamic carousel of auto-playing vertical videos (reels/tiktoks) displayed at the bottom of the product page.
+            </p>
+
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">
+                Video Section Title / Caption
+              </label>
+              <input
+                name="video_caption"
+                type="text"
+                defaultValue={product?.video_caption ?? 'OUR MOST LOVED VIDEO'}
+                placeholder="e.g. OUR MOST LOVED VIDEO"
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 font-semibold"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <label className="block text-sm font-medium text-stone-700">
+                Showcase Videos (Reels)
+              </label>
+              
+              {/* Hidden input to submit values to the server action */}
+              <input type="hidden" name="video_urls" value={videoUrls.join(',')} />
+
+              {videoUrls.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {videoUrls.map((url, idx) => (
+                    <div key={idx} className="relative aspect-[9/16] rounded-2xl overflow-hidden border border-stone-200 bg-stone-900 group shadow-xs">
+                      <video src={url} className="w-full h-full object-cover" muted loop autoPlay playsInline />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveVideo(idx)}
+                        className="absolute top-2.5 right-2.5 bg-red-600 hover:bg-red-700 text-white rounded-full p-2 shadow-md hover:scale-105 transition-all duration-200 z-10"
+                        title="Remove Video"
+                      >
+                        <Trash className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center p-8 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 text-xs font-semibold">
+                  No video uploaded yet. Click Upload below.
+                </div>
+              )}
+
+              <div className="pt-2">
+                <CldUploadWidget
+                  signatureEndpoint="/api/cloudinary/sign"
+                  onSuccess={handleVideoUploadSuccess}
+                  options={{
+                    multiple: true,
+                    resourceType: 'video', // Must be video type for Cloudinary
+                  }}
+                >
+                  {({ open }) => (
+                    <button
+                      type="button"
+                      onClick={() => open()}
+                      className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-semibold bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-all duration-200 shadow-sm"
+                    >
+                      <Upload className="w-4 h-4 mr-2" /> Upload Video (MP4)
+                    </button>
+                  )}
+                </CldUploadWidget>
+              </div>
+            </div>
+          </div>
+
+
           {/* SEO */}
           <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
             <h2 className="text-base font-semibold text-stone-900">SEO</h2>
@@ -238,23 +408,16 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
               >
                 Badge / Tag
               </label>
-              <select
+              <input
                 id="product-badge"
                 name="badge"
+                type="text"
                 defaultValue={product?.badge || ''}
-                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
-              >
-                <option value="">No badge</option>
-                <option value="New">New</option>
-                <option value="Hot">Hot</option>
-                <option value="Bestseller">Bestseller</option>
-                <option value="Premium">Premium</option>
-                <option value="Popular">Popular</option>
-                <option value="Trending">Trending</option>
-                <option value="Limited Stock">Limited Stock</option>
-              </select>
+                placeholder="e.g. New, Hot, Bestseller, Limited Stock…"
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+              />
               <p className="text-xs text-stone-400 mt-1.5">
-                Shown as a small tag on the product card in the storefront.
+                Type anything — shown as a small tag on the product card. Leave blank for no badge.
               </p>
             </div>
 
@@ -330,13 +493,19 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
                 >
                   Link as Another Color Of
                 </label>
+                {product?.color_group_id && (
+                  <p className="text-xs font-bold text-orange-600 mb-2">
+                    ✓ Currently grouped. Choose "Remove from existing color group" below to unlink.
+                  </p>
+                )}
                 <select
                   id="product-group-with"
                   name="group_with"
                   defaultValue=""
                   className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
                 >
-                  <option value="">Not linked to another product</option>
+                  <option value="">Keep grouping unchanged</option>
+                  <option value="unlink">❌ Remove from existing color group (Unlink)</option>
                   {otherProducts.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -344,7 +513,7 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
                   ))}
                 </select>
                 <p className="text-xs text-stone-400 mt-1.5">
-                  Leave blank to keep this product&apos;s existing color grouping (if any) unchanged.
+                  Choose a product above to merge colors together, or select "Remove" to clear grouping.
                 </p>
               </div>
             )}

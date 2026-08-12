@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     "quirky gifts",
   ],
   icons: {
-    icon: '/logo-dark.webp',
-    apple: '/logo-dark.webp',
+    icon: '/logo.png',
+    apple: '/logo.png',
   },
   openGraph: {
     title: "Unbox Society | Fun Finds. Giftable Surprises.",
@@ -49,7 +49,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${fredoka.variable}`}>
-      <body className="font-body bg-cream text-ink antialiased">
+      <body className="font-body bg-cream text-ink antialiased overflow-x-hidden">
         <ToastProvider>
           <CartProvider>
             {children}

@@ -77,11 +77,11 @@ export default function ProfileManager({ adminProfile, orders = [] }: { adminPro
   return (
     <div className="space-y-8">
       {/* Form Card */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 shadow-card border border-cream-line/75">
+      <div className="bg-cream-deep rounded-2xl p-6 md:p-8 shadow-card border border-cream-line/75">
         <form onSubmit={handleSave} className="space-y-6">
           {saved && (
-            <div className="p-3.5 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-center gap-2 animate-fade-in">
-              <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />
+            <div className="p-3.5 bg-green-950/40 border border-green-900/40 text-green-400 rounded-xl text-sm flex items-center gap-2 animate-fade-in">
+              <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
               <span>Shipping address and profile saved successfully!</span>
             </div>
           )}
@@ -228,7 +228,7 @@ export default function ProfileManager({ adminProfile, orders = [] }: { adminPro
       </div>
 
       {/* Orders Card */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 shadow-card border border-cream-line/75 space-y-4">
+      <div className="bg-cream-deep rounded-2xl p-6 md:p-8 shadow-card border border-cream-line/75 space-y-4">
         <h3 className="text-base font-semibold text-ink flex items-center gap-2">
           <Package className="w-5 h-5 text-gold" /> Order History
         </h3>

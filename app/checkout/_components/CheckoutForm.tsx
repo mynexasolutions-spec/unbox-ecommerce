@@ -18,6 +18,8 @@ type ShippingSettings = {
   free_threshold: number
   cod_charge?: number
   online_discount?: number
+  cod_enabled?: boolean
+  online_payment_enabled?: boolean
 }
 
 export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false }: { shipping: ShippingSettings, isLoggedIn: boolean, hasCoupons?: boolean }) {
@@ -88,8 +90,11 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   const [couponError, setCouponError] = useState('')
   const [couponSuccess, setCouponSuccess] = useState('')
 
-  // Payment Method
-  const [paymentMethod, setPaymentMethod] = useState<'Cash on Delivery' | 'Online Payment (Razorpay)'>('Cash on Delivery')
+  // Payment Method — default to first available method
+  const codAvailable = shipping.cod_enabled !== false
+  const onlineAvailable = shipping.online_payment_enabled !== false
+  const defaultMethod = codAvailable ? 'Cash on Delivery' : 'Online Payment (Razorpay)'
+  const [paymentMethod, setPaymentMethod] = useState<'Cash on Delivery' | 'Online Payment (Razorpay)'>(defaultMethod)
 
   // Success Modal State
   const [placedOrder, setPlacedOrder] = useState<any>(null)
@@ -229,7 +234,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
         contact: profile.phone,
       },
       theme: {
-        color: "#FF6B81" // Primary pink
+        color: "#D4AF37" // Primary gold
       }
     };
     
@@ -249,7 +254,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
     // Save profile to localstorage on order place
     localStorage.setItem('gulshan-customer-profile', JSON.stringify(profile))
 
-    const res = await processCheckout(profile, cart, method)
+    const res: any = await processCheckout(profile, cart, method)
 
     if (!res.success) {
       showToast(res.error || 'Failed to place order.', 'error')
@@ -331,58 +336,59 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
     })
   }
 
-  // Format Whatsapp Link for Success Modal
-  const getWhatsappLink = () => {
-    if (!placedOrder) return ''
-    const itemsText = placedOrder.items.map((i: any) => `- ${i.name} (x${i.quantity})`).join('\n')
-    const message = `Hi Unbox Society!\n\nI just placed an order:\nOrder Number: *${placedOrder.order_number}*\nItems:\n${itemsText}\nTotal Amount: *₹${placedOrder.total.toLocaleString('en-IN')}*\nPayment Method: *${paymentMethod}*\n\nShipping Address: ${placedOrder.shippingAddress}\n\nPlease confirm my order. Thank you!`
-    return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`
-  }
-
   if (placedOrder) {
     return (
-      <div className="max-w-md mx-auto bg-white rounded-3xl p-8 border border-cream-line shadow-card text-center space-y-6 animate-fade-in mt-6">
-        <div className="w-16 h-16 bg-emerald/10 text-emerald rounded-full flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-10 h-10" />
-        </div>
-        <div>
-          <h2 className="font-display font-bold text-2xl text-ink">Order Placed Successfully!</h2>
-          <p className="text-sm text-ink/60 mt-1">Thank you for shopping with Unbox Society.</p>
-        </div>
+      <div className="relative max-w-xl mx-auto overflow-hidden rounded-[2.5rem] border border-gold/15 bg-gradient-to-b from-cream-deep via-cream to-cream px-6 sm:px-14 pt-10 pb-12 text-center shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] animate-fade-in -mt-16 md:-mt-24">
+        {/* Decorative glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.12),transparent_65%)] pointer-events-none" />
+        <div className="absolute -left-20 -top-20 w-72 h-72 rounded-full bg-gold/10 blur-[100px] pointer-events-none" />
+        <div className="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-emerald/10 blur-[100px] pointer-events-none" />
 
-        <div className="p-4 bg-cream/40 rounded-2xl border border-cream-line/50 text-left space-y-3">
-          <div className="flex justify-between text-xs">
-            <span className="text-ink/50 uppercase font-semibold">Order Number</span>
-            <span className="font-bold text-ink">{placedOrder.order_number}</span>
+        <div className="relative">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-gold/30 bg-gold/10 shadow-[0_0_40px_rgba(212,175,55,0.25)]">
+            <CheckCircle2 className="h-8 w-8 text-gold" strokeWidth={1.5} />
           </div>
-          <div className="flex justify-between text-xs">
-            <span className="text-ink/50 uppercase font-semibold">Grand Total</span>
-            <span className="font-bold text-emerald">₹{placedOrder.total.toLocaleString('en-IN')}</span>
-          </div>
-          <div className="flex justify-between text-xs">
-            <span className="text-ink/50 uppercase font-semibold">Payment Method</span>
-            <span className="font-bold text-ink">{paymentMethod}</span>
-          </div>
-        </div>
 
-        <div className="space-y-2">
-          <a
-            href={getWhatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald text-cream font-body font-semibold rounded-full shadow-card hover:bg-emerald-deep transition-all"
-          >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.665.989 3.3 1.49 4.975 1.491 5.474 0 9.932-4.457 9.935-9.931a9.885 9.885 0 0 0-2.883-7.054A9.882 9.882 0 0 0 11.758 1.15c-5.483 0-9.94 4.458-9.944 9.934-.002 1.936.507 3.82 1.476 5.489L2.247 20.89l4.4-.736z" />
-            </svg>
-            Confirm via WhatsApp
-          </a>
-          <a
-            href="/"
-            className="w-full inline-flex items-center justify-center py-3 text-sm text-ink/60 hover:text-emerald font-semibold transition-colors"
-          >
-            Return to Store
-          </a>
+          <p className="eyebrow justify-center flex items-center gap-2">
+            <span className="h-px w-6 bg-gold/50" /> Order Confirmed
+          </p>
+          <h2 className="font-display mt-4 text-4xl sm:text-5xl font-semibold gradient-gold-text">
+            Thank You!
+          </h2>
+          <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+          <p className="mt-6 text-base sm:text-lg text-ink/70 font-light max-w-md mx-auto leading-relaxed">
+            Your order has been placed successfully. Thank you for shopping with Unbox Society.
+          </p>
+
+          <div className="mt-8 p-4 bg-black/20 rounded-2xl border border-gold/10 text-left space-y-3">
+            <div className="flex justify-between text-xs">
+              <span className="text-ink/50 uppercase font-semibold tracking-wider">Order Number</span>
+              <span className="font-bold text-gold">{placedOrder.order_number}</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-ink/50 uppercase font-semibold tracking-wider">Grand Total</span>
+              <span className="font-bold text-ink">₹{placedOrder.total.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-ink/50 uppercase font-semibold tracking-wider">Payment Method</span>
+              <span className="font-bold text-ink">{paymentMethod}</span>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/shop"
+              className="w-full sm:w-fit inline-flex items-center justify-center py-3.5 px-10 bg-gold text-cream-deep font-body font-black text-sm tracking-wide rounded-full shadow-[0_4px_25px_rgba(212,175,55,0.35)] hover:bg-gold-light hover:-translate-y-0.5 transition-all"
+            >
+              Shop
+            </Link>
+            <Link
+              href="/account"
+              className="w-full sm:w-fit inline-flex items-center justify-center py-3.5 px-10 border border-gold/30 text-ink font-body font-bold text-sm tracking-wide rounded-full hover:border-gold/60 hover:text-gold hover:-translate-y-0.5 transition-all"
+            >
+              My Orders
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -394,7 +400,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       {/* Left Column: Shipping Address & Payment Form */}
       <div className="lg:col-span-7 space-y-6">
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-cream-line shadow-card space-y-6">
+        <div className="bg-cream-deep rounded-3xl p-6 md:p-8 border border-cream-line shadow-card space-y-6">
           <h2 className="text-lg font-bold text-ink uppercase tracking-wider flex items-center gap-2">
             <Truck className="w-5 h-5 text-gold" /> Shipping Details
           </h2>
@@ -533,45 +539,55 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
 
 
 
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-cream-line shadow-card space-y-6">
+        <div className="bg-cream-deep rounded-3xl p-6 md:p-8 border border-cream-line shadow-card space-y-6">
           <h2 className="text-lg font-bold text-ink uppercase tracking-wider flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-gold" /> Payment Option
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className={`flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-              paymentMethod === 'Cash on Delivery'
-                ? 'border-emerald bg-emerald/5'
-                : 'border-cream-line bg-white hover:border-cream-line-dark'
-            }`}>
-              <input
-                type="radio"
-                name="payment"
-                checked={paymentMethod === 'Cash on Delivery'}
-                onChange={() => setPaymentMethod('Cash on Delivery')}
-                className="sr-only"
-              />
-              <span className="font-bold text-ink text-sm">Cash on Delivery (+₹{shipping.cod_charge ?? 50})</span>
-              <span className="text-xs text-ink/50 mt-1">Pay COD charge & product value at your doorstep.</span>
-            </label>
+            {codAvailable && (
+              <label className={`flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                paymentMethod === 'Cash on Delivery'
+                  ? 'border-emerald bg-emerald/5'
+                  : 'border-cream-line bg-cream-deep hover:border-emerald/40'
+              }`}>
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'Cash on Delivery'}
+                  onChange={() => setPaymentMethod('Cash on Delivery')}
+                  className="sr-only"
+                />
+                <span className="font-bold text-ink text-sm">Cash on Delivery (+₹{shipping.cod_charge ?? 50})</span>
+                <span className="text-xs text-ink/50 mt-1">Pay COD charge & product value at your doorstep.</span>
+              </label>
+            )}
 
-            <label className={`flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-              paymentMethod === 'Online Payment (Razorpay)'
-                ? 'border-emerald bg-emerald/5'
-                : 'border-cream-line bg-white hover:border-cream-line-dark'
-            }`}>
-              <input
-                type="radio"
-                name="payment"
-                checked={paymentMethod === 'Online Payment (Razorpay)'}
-                onChange={() => setPaymentMethod('Online Payment (Razorpay)')}
-                className="sr-only"
-              />
-              <span className="font-bold text-ink text-sm">
-                Online Payment {shipping.online_discount ? `(${shipping.online_discount}% Off)` : ''}
-              </span>
-              <span className="text-xs text-ink/50 mt-1">Pay securely via UPI, Cards, or Netbanking.</span>
-            </label>
+            {onlineAvailable && (
+              <label className={`flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                paymentMethod === 'Online Payment (Razorpay)'
+                  ? 'border-emerald bg-emerald/5'
+                  : 'border-cream-line bg-cream-deep hover:border-emerald/40'
+              }`}>
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'Online Payment (Razorpay)'}
+                  onChange={() => setPaymentMethod('Online Payment (Razorpay)')}
+                  className="sr-only"
+                />
+                <span className="font-bold text-ink text-sm">
+                  Online Payment {shipping.online_discount ? `(${shipping.online_discount}% Off)` : ''}
+                </span>
+                <span className="text-xs text-ink/50 mt-1">Pay securely via UPI, Cards, or Netbanking.</span>
+              </label>
+            )}
+
+            {!codAvailable && !onlineAvailable && (
+              <div className="col-span-2 p-4 rounded-2xl border-2 border-red-200 bg-red-50 text-red-600 text-sm font-medium">
+                ⚠️ No payment methods are currently available. Please contact support.
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -579,7 +595,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
       {/* Right Column: Order Summary & Coupon Codes (sticky so the order + Place Order button stay in view) */}
       <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28 lg:self-start">
         {/* Order Summary */}
-        <div className="bg-white rounded-3xl p-6 border border-cream-line shadow-card space-y-6">
+        <div className="bg-cream-deep rounded-3xl p-6 border border-cream-line shadow-card space-y-6">
           <h2 className="text-lg font-bold text-ink uppercase tracking-wider flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-gold" /> Order Summary
           </h2>
@@ -687,7 +703,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
           <button
             type="submit"
             disabled={pending || otpPending}
-            className="w-full py-4 px-6 bg-ink text-cream font-body font-bold rounded-full shadow-card hover:bg-gold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-4 px-6 bg-emerald text-cream font-body font-bold rounded-full shadow-card hover:bg-emerald-deep transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {pending || otpPending ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -704,7 +720,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
 
         {/* Coupons Form */}
         {hasCoupons && (
-          <div className="bg-white rounded-3xl p-6 border border-cream-line shadow-card space-y-4">
+          <div className="bg-cream-deep rounded-3xl p-6 border border-cream-line shadow-card space-y-4">
             <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
               <Tag className="w-4 h-4 text-gold" /> Have a Coupon?
             </h3>
@@ -748,7 +764,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
             <button
               type="button"
               onClick={() => setOtpSent(false)}
-              className="absolute right-4 top-4 p-2 rounded-full bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-700 border border-red-100/50 transition-all duration-300 shadow-sm"
+              className="absolute right-4 top-4 p-2 rounded-full bg-red-950/40 text-red-400 hover:bg-red-900/40 hover:text-red-300 border border-red-900/40 transition-all duration-300 shadow-sm"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -781,7 +797,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
               </div>
 
               {otpError && (
-                <div className="p-2.5 bg-red-50 text-red-600 rounded-xl text-xs border border-red-100/50 font-medium animate-pulse">
+                <div className="p-2.5 bg-red-950/40 text-red-400 rounded-xl text-xs border border-red-900/40 font-medium animate-pulse">
                   {otpError}
                 </div>
               )}
@@ -846,7 +862,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
                       }
                     })
                   }}
-                  className="flex-1 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-ink hover:bg-gold text-cream hover:text-ink rounded-xl font-semibold transition-all duration-300 text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-emerald hover:bg-emerald-deep text-cream rounded-xl font-semibold transition-all duration-300 text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {otpPending ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" /> : 'Verify & Order'}
                 </button>

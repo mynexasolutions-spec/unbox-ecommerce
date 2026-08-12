@@ -24,6 +24,7 @@ export type AnnouncementData = {
   image_url_desktop: string | null
   image_url_mobile: string | null
   image_link_url: string | null
+  marquee_text: string | null
 } | null
 
 export async function getAnnouncement(): Promise<AnnouncementData> {
@@ -40,7 +41,7 @@ export async function getAnnouncement(): Promise<AnnouncementData> {
   return data
 }
 
-export async function saveAnnouncement(message: string, isActive: boolean) {
+export async function saveAnnouncement(message: string, isActive: boolean, marqueeText?: string) {
   const supabase = await createClient()
 
   const isAdmin = await checkAdminAuth(supabase)
@@ -52,14 +53,24 @@ export async function saveAnnouncement(message: string, isActive: boolean) {
   if (existing) {
     const { error } = await supabase
       .from('announcements')
-      .update({ message, is_active: isActive, updated_at: new Date().toISOString() })
+      .update({ 
+        message, 
+        is_active: isActive, 
+        marquee_text: marqueeText || null, 
+        updated_at: new Date().toISOString() 
+      })
       .eq('id', existing.id)
 
     if (error) return { success: false, error: error.message }
   } else {
     const { error } = await supabase
       .from('announcements')
-      .insert([{ id: crypto.randomUUID(), message, is_active: isActive }])
+      .insert([{ 
+        id: crypto.randomUUID(), 
+        message, 
+        is_active: isActive, 
+        marquee_text: marqueeText || null 
+      }])
 
     if (error) return { success: false, error: error.message }
   }

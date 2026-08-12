@@ -1,12 +1,39 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { IconWhatsapp } from "./Icons";
 import { SITE } from "@/lib/data";
+import { createClient } from "@/lib/supabase/client";
 
 export default function FloatingWhatsApp() {
+  const [whatsappNumber, setWhatsappNumber] = useState(SITE.whatsapp);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+
+    supabase
+      .from("site_settings")
+      .select("key, value")
+      .eq("key", "phone")
+      .single()
+      .then(({ data }) => {
+        if (data && data.value) {
+          // Clean non-digit characters from the phone number
+          const digits = data.value.replace(/\D/g, "");
+          if (digits.length === 10) {
+            setWhatsappNumber(`91${digits}`);
+          } else {
+            setWhatsappNumber(digits);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <a
-      href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
         SITE.whatsappMessage
       )}`}
       target="_blank"

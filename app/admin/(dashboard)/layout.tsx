@@ -32,11 +32,11 @@ export default async function AdminDashboardLayout({
 
   return (
     <AdminSidebarProvider>
-      <div className="flex h-screen overflow-hidden bg-stone-50">
+      <div className="flex h-screen overflow-hidden bg-[#FFF0F2] text-ink">
         <AdminSidebar />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <AdminHeader />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#FFF0F2] admin-content-area">{children}</main>
         </div>
       </div>
     </AdminSidebarProvider>

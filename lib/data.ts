@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Unbox Society",
   tagline: "Fun Finds. Giftable Surprises.",
-  email: "hello@unboxsociety.com",
+  email: "Unboxsociety2026@gmail.com",
   phone: "+91 87964 59447",
   phoneHref: "+918796459447",
   whatsapp: "918796459447",

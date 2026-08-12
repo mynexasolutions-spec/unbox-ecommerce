@@ -67,6 +67,15 @@ export async function createProduct(
   const isActive = formData.get('is_active') === 'on'
   const isFeatured = formData.get('is_featured') === 'on'
 
+  const showBundleCheckout = formData.get('show_bundle_checkout') === 'on'
+  const bundleBuy2Text = formData.get('bundle_buy2_text') as string
+  const bundleBuy1Text = formData.get('bundle_buy1_text') as string
+  const bundleBuy1Discount = formData.get('bundle_buy1_discount') ? parseFloat(formData.get('bundle_buy1_discount') as string) : null
+  const giftWrapPrice = formData.get('gift_wrap_price') ? parseFloat(formData.get('gift_wrap_price') as string) : null
+  const stockAlertText = formData.get('stock_alert_text') as string
+  const videoUrls = formData.get('video_urls') as string
+  const videoCaption = formData.get('video_caption') as string
+
   if (!name) {
     return { error: 'Product name is required' }
   }
@@ -94,6 +103,14 @@ export async function createProduct(
     color_group_id: colorGroupId,
     is_active: isActive,
     is_featured: isFeatured,
+    show_bundle_checkout: showBundleCheckout,
+    bundle_buy2_text: bundleBuy2Text || null,
+    bundle_buy1_text: bundleBuy1Text || null,
+    bundle_buy1_discount: bundleBuy1Discount,
+    gift_wrap_price: giftWrapPrice,
+    stock_alert_text: stockAlertText || null,
+    video_urls: videoUrls || null,
+    video_caption: videoCaption || null,
   }).select('id').single()
 
   if (error) {
@@ -128,6 +145,15 @@ export async function updateProduct(
   const isActive = formData.get('is_active') === 'on'
   const isFeatured = formData.get('is_featured') === 'on'
 
+  const showBundleCheckout = formData.get('show_bundle_checkout') === 'on'
+  const bundleBuy2Text = formData.get('bundle_buy2_text') as string
+  const bundleBuy1Text = formData.get('bundle_buy1_text') as string
+  const bundleBuy1Discount = formData.get('bundle_buy1_discount') ? parseFloat(formData.get('bundle_buy1_discount') as string) : null
+  const giftWrapPrice = formData.get('gift_wrap_price') ? parseFloat(formData.get('gift_wrap_price') as string) : null
+  const stockAlertText = formData.get('stock_alert_text') as string
+  const videoUrls = formData.get('video_urls') as string
+  const videoCaption = formData.get('video_caption') as string
+
   if (!id || !name) {
     return { error: 'Product ID and name are required' }
   }
@@ -151,11 +177,20 @@ export async function updateProduct(
     color_hex: colorHex || null,
     is_active: isActive,
     is_featured: isFeatured,
+    show_bundle_checkout: showBundleCheckout,
+    bundle_buy2_text: bundleBuy2Text || null,
+    bundle_buy1_text: bundleBuy1Text || null,
+    bundle_buy1_discount: bundleBuy1Discount,
+    gift_wrap_price: giftWrapPrice,
+    stock_alert_text: stockAlertText || null,
+    video_urls: videoUrls || null,
+    video_caption: videoCaption || null,
   }
 
-  // Only touch color_group_id when the admin actually picked a product to
-  // group with — otherwise leave any existing grouping untouched.
-  if (groupWith) {
+  // Handle color variant grouping updates
+  if (groupWith === 'unlink') {
+    updatePayload.color_group_id = null
+  } else if (groupWith) {
     updatePayload.color_group_id = await resolveColorGroupId(supabase, groupWith)
   }
 

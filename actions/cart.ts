@@ -87,6 +87,12 @@ export async function getCart() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'Not logged in', items: [] }
 
+  // Clean up any legacy invalid UUID string rows in cart_items to prevent join cast crashes
+  await supabase
+    .from('cart_items')
+    .delete()
+    .eq('variant_id', 'featured-product-id')
+
   const { data, error } = await supabase
     .from('cart_items')
     .select(`

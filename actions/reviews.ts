@@ -23,6 +23,7 @@ export async function submitReview(
     const productId = formData.get('product_id') as string
     const rating = parseInt(formData.get('rating') as string)
     const comment = formData.get('comment') as string
+    const imageUrls = formData.get('image_urls') as string
 
     if (!productId) {
       return { error: 'Product ID is required.' }
@@ -40,7 +41,8 @@ export async function submitReview(
         user_id: user.id,
         rating,
         comment: comment ? comment.trim() : null,
-        is_approved: false // Reviews must be approved by admin
+        is_approved: false, // Reviews must be approved by admin
+        image_urls: imageUrls || null
       })
 
     if (insertError) {

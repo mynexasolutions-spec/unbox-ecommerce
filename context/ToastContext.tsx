@@ -20,15 +20,15 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined)
 let nextId = 1
 
 const ICONS: Record<ToastType, React.ReactNode> = {
-  success: <CheckCircle2 className="w-5 h-5 text-emerald shrink-0" />,
-  error: <XCircle className="w-5 h-5 text-rose shrink-0" />,
+  success: <CheckCircle2 className="w-5 h-5 text-gold shrink-0" />,
+  error: <XCircle className="w-5 h-5 text-red-400 shrink-0" />,
   info: <Info className="w-5 h-5 text-gold shrink-0" />,
 }
 
 const BORDER: Record<ToastType, string> = {
-  success: 'border-emerald/20',
-  error: 'border-rose/30',
-  info: 'border-gold/25',
+  success: 'border-gold/30',
+  error: 'border-red-500/20',
+  info: 'border-gold/20',
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 bg-white rounded-2xl shadow-card border ${BORDER[toast.type]} px-4 py-3.5 animate-fade-in`}
+            className={`pointer-events-auto flex items-start gap-3 bg-cream-deep/95 backdrop-blur-md rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border ${BORDER[toast.type]} px-4 py-3.5 animate-fade-in`}
           >
             {ICONS[toast.type]}
             <p className="flex-1 text-sm font-medium text-ink leading-snug">{toast.message}</p>
