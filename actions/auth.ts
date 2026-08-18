@@ -3,12 +3,35 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { sendBrevoEmail, otpEmailHtml, resetPasswordEmailHtml } from '@/lib/brevo'
 
 export type AuthResult = {
   error?: string
   success?: boolean
+}
+
+// Resolves the live site origin for building absolute links (e.g. password
+// reset emails). Prefers an explicit NEXT_PUBLIC_SITE_URL override when set,
+// otherwise derives it from the incoming request so it always matches
+// whatever domain the app is actually being served from (production,
+// previews, etc.) instead of silently defaulting to localhost.
+async function getSiteUrl(): Promise<string> {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
+  }
+
+  const headersList = await headers()
+  const host = headersList.get('x-forwarded-host') ?? headersList.get('host')
+
+  if (host) {
+    const proto =
+      headersList.get('x-forwarded-proto') ??
+      (process.env.NODE_ENV === 'production' ? 'https' : 'http')
+    return `${proto}://${host}`
+  }
+
+  return 'http://localhost:3000'
 }
 
 export async function login(
@@ -516,7 +539,8 @@ export async function requestPasswordReset(
     return { error: 'Failed to initiate password reset. Please try again.' }
   }
 
-  const resetLink = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/reset-password?token=${token}`
+  const siteUrl = await getSiteUrl()
+  const resetLink = `${siteUrl}/reset-password?token=${token}`
   const emailResult = await sendBrevoEmail({
     to: email,
     subject: 'Reset your Unbox Society password',
