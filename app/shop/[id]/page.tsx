@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { createClient } from "@/lib/supabase/server"
+import { getShippingSettings } from "@/actions/admin/shipping"
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
@@ -17,11 +18,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .from("products")
     .select(`
       id, name, slug, category_id, is_active, badge, rating, price, "oldPrice", short_description, description, featured_image_url, color_group_id, color_hex,
-      show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, stock_alert_text, video_urls, video_caption,
+      show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, gift_wrap_enabled, stock_alert_text, video_urls, video_caption,
+      prepaid_discount_enabled, prepaid_discount_amount,
       product_images ( image_url ),
       product_variants ( id, variant_name, price, original_price, stock_quantity ),
       product_information ( label, value, display_order ),
-      product_faqs ( question, answer, display_order )
+      product_faqs ( question, answer, display_order ),
+      product_story_blocks ( caption, media_type, media_url, sort_order )
     `)
     .eq("id", id)
     .single();
@@ -31,7 +34,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       .from("products")
       .select(`
         id, name, slug, category_id, is_active, badge, rating, price, "oldPrice", short_description, description, featured_image_url, color_group_id, color_hex,
-        show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, stock_alert_text, video_urls, video_caption,
+        show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, gift_wrap_enabled, stock_alert_text, video_urls, video_caption,
+        prepaid_discount_enabled, prepaid_discount_amount,
         product_images ( image_url ),
         product_variants ( id, variant_name, price, original_price, stock_quantity ),
         product_information ( label, value, display_order ),
@@ -153,6 +157,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     colorVariants = variantsData || []
   }
 
+  // Resolve the prepaid discount amount applicable to this specific product
+  const shippingSettings = await getShippingSettings()
+  const onlineDiscountScope = shippingSettings.online_discount_scope ?? 'all'
+  const prepaidDiscount = onlineDiscountScope === 'specific'
+    ? (productData.prepaid_discount_enabled
+        ? Number(productData.prepaid_discount_amount ?? shippingSettings.online_discount ?? 0)
+        : 0)
+    : Number(shippingSettings.online_discount ?? 0)
+
   const totalReviewsCount = reviews.length;
   const avgRating = totalReviewsCount > 0
     ? Number((reviews.reduce((acc: number, r: any) => acc + r.rating, 0) / totalReviewsCount).toFixed(1))
@@ -199,6 +212,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               bundle_buy1_text: productData.bundle_buy1_text,
               bundle_buy1_discount: productData.bundle_buy1_discount ? Number(productData.bundle_buy1_discount) : undefined,
               gift_wrap_price: productData.gift_wrap_price ? Number(productData.gift_wrap_price) : undefined,
+              gift_wrap_enabled: productData.gift_wrap_enabled,
               stock_alert_text: productData.stock_alert_text,
               video_urls: productData.video_urls,
               video_caption: productData.video_caption,
@@ -210,6 +224,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             colorVariants={colorVariants}
             avgRating={avgRating}
             reviewCount={totalReviewsCount}
+            prepaidDiscount={prepaidDiscount}
+            storyBlocks={
+              (productData.product_story_blocks || [])
+                .slice()
+                .sort((a: any, b: any) => a.sort_order - b.sort_order)
+            }
           />
 
         </div>

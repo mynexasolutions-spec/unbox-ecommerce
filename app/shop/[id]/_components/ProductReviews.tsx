@@ -129,7 +129,7 @@ export default function ProductReviews({
                             {review.profiles?.full_name || 'Anonymous'}
                           </span>
                           <span className="text-[10px] font-bold text-ink/40">
-                            {new Date(review.created_at).toLocaleDateString()}
+                            {new Date(review.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         </div>
                         

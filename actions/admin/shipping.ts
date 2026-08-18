@@ -23,6 +23,7 @@ export async function getShippingSettings() {
       free_threshold: 1999,
       cod_charge: 50,
       online_discount: 0,
+      online_discount_scope: 'all',
       cod_enabled: true,
       online_payment_enabled: true,
     }
@@ -30,6 +31,7 @@ export async function getShippingSettings() {
 
   const shipping = data.shipping
   if (shipping.online_discount === undefined) shipping.online_discount = 0
+  if (shipping.online_discount_scope === undefined) shipping.online_discount_scope = 'all'
   if (shipping.cod_enabled === undefined) shipping.cod_enabled = true
   if (shipping.online_payment_enabled === undefined) shipping.online_payment_enabled = true
 
@@ -40,7 +42,8 @@ export async function updateShippingSettings(
   flatRate: number,
   freeThreshold: number,
   codCharge: number,
-  onlineDiscount: number
+  onlineDiscount: number,
+  onlineDiscountScope: 'all' | 'specific'
 ): Promise<ShippingActionResult> {
   const supabase = await createClient()
 
@@ -57,6 +60,7 @@ export async function updateShippingSettings(
         free_threshold: freeThreshold,
         cod_charge: codCharge,
         online_discount: onlineDiscount,
+        online_discount_scope: onlineDiscountScope,
       }
     })
     .eq('id', 'global-settings-id')

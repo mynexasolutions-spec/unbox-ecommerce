@@ -227,52 +227,125 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
                 <input
                   name="stock_alert_text"
                   type="text"
-                  defaultValue={product?.stock_alert_text ?? 'Fast Selling! Only a few left in stock.'}
+                  defaultValue={product ? (product.stock_alert_text ?? '') : 'Fast Selling! Only a few left in stock.'}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Gift Wrap Fee (₹)</label>
-                <input
-                  name="gift_wrap_price"
-                  type="number"
-                  defaultValue={product?.gift_wrap_price ?? 100}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 2 Bundle Button Text</label>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">
+                  Buy 2 Bundle Button Text
+                  <span className="block font-normal text-stone-400 normal-case tracking-normal mt-0.5">Leave blank to hide this button</span>
+                </label>
                 <input
                   name="bundle_buy2_text"
                   type="text"
-                  defaultValue={product?.bundle_buy2_text ?? 'BUY 2 (GET FREE SURPRISE GIFT)'}
+                  defaultValue={product ? (product.bundle_buy2_text ?? '') : 'BUY 2 (GET FREE SURPRISE GIFT)'}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 1 Bundle Button Text</label>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">
+                  Buy 1 Bundle Button Text
+                  <span className="block font-normal text-stone-400 normal-case tracking-normal mt-0.5">Leave blank to hide this button</span>
+                </label>
                 <input
                   name="bundle_buy1_text"
                   type="text"
-                  defaultValue={product?.bundle_buy1_text ?? 'BUY 1 ( 20% FLAT OFF )'}
+                  defaultValue={product ? (product.bundle_buy1_text ?? '') : 'BUY 1 ( 20% FLAT OFF )'}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Buy 1 Flat Discount Percentage (%)</label>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">
+                  Buy 1 Flat Discount Percentage (%)
+                  <span className="block font-normal text-stone-400 normal-case tracking-normal mt-0.5">Set to 0 for no discount (flat price)</span>
+                </label>
                 <input
                   name="bundle_buy1_discount"
                   type="number"
                   min="0"
                   max="100"
-                  defaultValue={product?.bundle_buy1_discount ?? 20}
+                  defaultValue={product ? (product.bundle_buy1_discount ?? '') : 20}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* Gift Wrap Settings — independent of the Bundle funnel, works with normal Add to Cart / Buy Now too */}
+          <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
+            <h2 className="text-base font-semibold text-stone-900">
+              Gift Wrap Settings
+            </h2>
+            <p className="text-xs text-stone-400 -mt-2">
+              Works independently of the Bundle funnel above — shows on this product's page even if the bundle funnel is off.
+            </p>
+
+            <div className="flex items-center gap-3">
+              <input
+                id="gift-wrap-enabled"
+                name="gift_wrap_enabled"
+                type="checkbox"
+                defaultChecked={product?.gift_wrap_enabled ?? true}
+                className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+              />
+              <label
+                htmlFor="gift-wrap-enabled"
+                className="text-sm font-semibold text-stone-700 cursor-pointer"
+              >
+                Show &quot;Make it a Gift Wrap&quot; option on this product
+              </label>
+            </div>
+
+            <div className="max-w-xs">
+              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Gift Wrap Fee (₹)</label>
+              <input
+                name="gift_wrap_price"
+                type="number"
+                defaultValue={product ? (product.gift_wrap_price ?? '') : 100}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+              />
+            </div>
+          </div>
+
+          {/* Prepaid Discount Override */}
+          <div className="bg-white rounded-xl border border-stone-200/80 p-6 space-y-5">
+            <h2 className="text-base font-semibold text-stone-900">
+              Prepaid Discount Override
+            </h2>
+            <p className="text-xs text-stone-400 -mt-2">
+              Only takes effect when "Apply Prepaid Discount To" is set to "Specific Products Only" in Settings → Shipping. Leave the amount blank to use the global amount for this product.
+            </p>
+
+            <div className="flex items-center gap-3">
+              <input
+                id="prepaid-discount-enabled"
+                name="prepaid_discount_enabled"
+                type="checkbox"
+                defaultChecked={product?.prepaid_discount_enabled ?? false}
+                className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+              />
+              <label
+                htmlFor="prepaid-discount-enabled"
+                className="text-sm font-semibold text-stone-700 cursor-pointer"
+              >
+                Enable prepaid order discount on this product
+              </label>
+            </div>
+
+            <div className="pt-2 max-w-xs">
+              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Custom Discount Amount (₹) — optional</label>
+              <input
+                name="prepaid_discount_amount"
+                type="number"
+                min="0"
+                defaultValue={product?.prepaid_discount_amount ?? ''}
+                placeholder="Use global amount"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 font-medium"
+              />
             </div>
           </div>
 

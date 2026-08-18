@@ -67,7 +67,9 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
       variant_name: item.variant_name || 'Default',
       price_at_purchase: price,
       quantity: quantity,
-      line_total: lineTotal
+      line_total: lineTotal,
+      is_gift_wrapped: !!item.giftWrap,
+      gift_wrap_fee: Number(item.giftWrapFee) || 0,
     })
   }
 
@@ -88,18 +90,50 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
   const freeThreshold = Number(shippingSettings.free_threshold ?? 1999)
   const codCharge = Number(shippingSettings.cod_charge ?? 50)
   const onlineDiscountFlat = Number(shippingSettings.online_discount ?? 0)
+  const onlineDiscountScope = shippingSettings.online_discount_scope ?? 'all'
+
+  const gift_wrap_total = orderItems.reduce((sum, item) => sum + (item.gift_wrap_fee || 0) * item.quantity, 0)
 
   const shipping_cost = subtotal >= freeThreshold ? 0 : flatRate
   const cod_cost = paymentMethod === 'COD' ? codCharge : 0
-  const online_discount_amount = paymentMethod === 'RAZORPAY'
-    ? Math.min(subtotal, onlineDiscountFlat)
-    : 0
-  const total_amount = subtotal + shipping_cost + cod_cost - online_discount_amount
+
+  let online_discount_amount = 0
+  if (paymentMethod === 'RAZORPAY') {
+    if (onlineDiscountScope === 'specific') {
+      const productIds = Array.from(new Set(
+        orderItems
+          .map(item => item.product_id)
+          .filter(id => id !== '00000000-0000-0000-0000-000000000000')
+      ))
+
+      const overridesMap: Record<string, { enabled: boolean; amount: number | null }> = {}
+      if (productIds.length > 0) {
+        const { data: overrideRows } = await supabase
+          .from('products')
+          .select('id, prepaid_discount_enabled, prepaid_discount_amount')
+          .in('id', productIds)
+        ;(overrideRows || []).forEach((p: any) => {
+          overridesMap[p.id] = { enabled: !!p.prepaid_discount_enabled, amount: p.prepaid_discount_amount ?? null }
+        })
+      }
+
+      online_discount_amount = orderItems.reduce((sum, item) => {
+        const override = overridesMap[item.product_id]
+        if (!override?.enabled) return sum
+        const amount = override.amount ?? onlineDiscountFlat
+        return sum + Math.min(item.line_total, amount)
+      }, 0)
+    } else {
+      online_discount_amount = Math.min(subtotal, onlineDiscountFlat)
+    }
+  }
+
+  const total_amount = subtotal + gift_wrap_total + shipping_cost + cod_cost - online_discount_amount
 
   // Generate order number
   const order_number = `US-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
 
-  const actualPaymentMethod = paymentMethod === 'RAZORPAY' ? 'Online Payment (Razorpay)' : 'Cash on Delivery'
+  const actualPaymentMethod = paymentMethod === 'RAZORPAY' ? 'Online Payment' : 'Cash on Delivery'
 
   // 5. Insert Order
   const { data: order, error: orderError } = await supabase
@@ -142,7 +176,7 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
   // 7. Handle Payment Method Specific Logic
   if (paymentMethod === 'RAZORPAY') {
     if (!razorpayInstance) {
-      return { success: false, error: 'Razorpay is not configured on the server.' }
+      return { success: false, error: 'Online payment is not configured on the server.' }
     }
 
     try {
@@ -218,7 +252,7 @@ export async function verifyRazorpayPayment(
 
   // 2. Verify signature
   const secret = process.env.RAZORPAY_KEY_SECRET
-  if (!secret) return { success: false, error: 'Razorpay secret not configured' }
+  if (!secret) return { success: false, error: 'Online payment is not configured on the server.' }
 
   const generated_signature = crypto
     .createHmac('sha256', secret)

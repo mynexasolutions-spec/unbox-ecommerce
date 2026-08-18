@@ -33,7 +33,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const { data: order } = await supabase
     .from("orders")
     .select(
-      "id, order_number, subtotal, shipping_cost, total_amount, payment_method, payment_status, order_status, created_at, tracking_number, courier_name, tracking_url, order_items ( id, product_id, product_name, variant_name, quantity, line_total ), addresses ( full_name, phone, address_line_1, address_line_2, city, state, postal_code )"
+      "id, order_number, subtotal, shipping_cost, total_amount, payment_method, payment_status, order_status, created_at, tracking_number, courier_name, tracking_url, order_items ( id, product_id, product_name, variant_name, quantity, line_total, is_gift_wrapped, gift_wrap_fee ), addresses ( full_name, phone, address_line_1, address_line_2, city, state, postal_code )"
     )
     .eq("id", id)
     .eq("user_id", user.id)
@@ -129,28 +129,61 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       <p className="text-ink/70 mt-1 text-sm font-semibold">
                         {item.variant_name ? `${item.variant_name} · ` : ""}Qty {item.quantity}
                       </p>
+                      {item.is_gift_wrapped && (
+                        <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-1 rounded-full">
+                          🎁 Gift Wrapped (+₹{Number(item.gift_wrap_fee).toLocaleString("en-IN")})
+                        </p>
+                      )}
                     </div>
                     <span className="shrink-0 text-lg font-semibold text-gold">
-                      ₹{Number(item.line_total).toLocaleString("en-IN")}
+                      ₹{(Number(item.line_total) + (item.is_gift_wrapped ? Number(item.gift_wrap_fee) * item.quantity : 0)).toLocaleString("en-IN")}
                     </span>
                   </li>
                   );
                 })}
               </ul>
-              <div className="mt-4 space-y-2.5 border-t border-cream-line pt-5 text-base">
-                <div className="flex justify-between text-ink/75 font-semibold">
-                  <span>Subtotal</span>
-                  <span className="text-ink font-bold">₹{Number(order.subtotal).toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between text-ink/75 font-semibold">
-                  <span>Shipping</span>
-                  <span className="text-ink font-bold">₹{Number(order.shipping_cost).toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between border-t border-cream-line pt-4 font-display text-xl text-ink">
-                  <span className="text-gold">Total</span>
-                  <span className="font-semibold text-gold">₹{Number(order.total_amount).toLocaleString("en-IN")}</span>
-                </div>
-              </div>
+              {(() => {
+                const giftWrapTotal = (order.order_items || []).reduce((sum: number, item: any) =>
+                  sum + (item.is_gift_wrapped ? Number(item.gift_wrap_fee) * item.quantity : 0), 0)
+                // orders doesn't store cod_cost / prepaid_discount separately — back it out from the
+                // known total_amount formula (subtotal + gift_wrap + shipping + cod - prepaid_discount)
+                const remainder = Number(order.total_amount) - Number(order.subtotal) - Number(order.shipping_cost) - giftWrapTotal
+
+                return (
+                  <div className="mt-4 space-y-2.5 border-t border-cream-line pt-5 text-base">
+                    <div className="flex justify-between text-ink/75 font-semibold">
+                      <span>Subtotal</span>
+                      <span className="text-ink font-bold">₹{Number(order.subtotal).toLocaleString("en-IN")}</span>
+                    </div>
+                    {giftWrapTotal > 0 && (
+                      <div className="flex justify-between text-ink/75 font-semibold">
+                        <span>🎁 Gift Wrap Fee</span>
+                        <span className="text-ink font-bold">₹{giftWrapTotal.toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-ink/75 font-semibold">
+                      <span>Shipping</span>
+                      <span className="text-ink font-bold">₹{Number(order.shipping_cost).toLocaleString("en-IN")}</span>
+                    </div>
+                    {remainder > 0.5 && (
+                      <div className="flex justify-between text-ink/75 font-semibold">
+                        <span>COD Charge</span>
+                        <span className="text-ink font-bold">₹{Math.round(remainder).toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                    {remainder < -0.5 && (
+                      <div className="flex justify-between text-emerald font-semibold">
+                        <span>Prepaid Discount</span>
+                        <span className="font-bold">-₹{Math.round(Math.abs(remainder)).toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between border-t border-cream-line pt-4 font-display text-xl text-ink">
+                      <span className="text-gold">Total</span>
+                      <span className="font-semibold text-gold">₹{Number(order.total_amount).toLocaleString("en-IN")}</span>
+                    </div>
+                  </div>
+                )
+              })()}
             </Reveal>
 
             {/* Shipment Tracking */}

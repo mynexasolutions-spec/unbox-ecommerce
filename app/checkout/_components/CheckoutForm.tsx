@@ -7,7 +7,7 @@ import { validateCoupon } from '@/actions/admin/coupons'
 import { processCheckout, verifyRazorpayPayment } from '@/actions/checkout'
 import { sendEmailOtp, verifyEmailOtp } from '@/actions/auth'
 import { SITE } from '@/lib/data'
-import { Truck, Tag, CreditCard, ShoppingBag, ShieldCheck, CheckCircle2, Lock, Eye, EyeOff, Plus, Minus, X, Loader2 } from 'lucide-react'
+import { Truck, Tag, CreditCard, ShoppingBag, ShieldCheck, CheckCircle2, Lock, Eye, EyeOff, Plus, Minus, X, Loader2, Zap } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import Script from 'next/script'
@@ -18,6 +18,7 @@ type ShippingSettings = {
   free_threshold: number
   cod_charge?: number
   online_discount?: number
+  online_discount_scope?: 'all' | 'specific'
   cod_enabled?: boolean
   online_payment_enabled?: boolean
 }
@@ -90,11 +91,35 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   const [couponError, setCouponError] = useState('')
   const [couponSuccess, setCouponSuccess] = useState('')
 
+  // Per-product prepaid discount overrides (only fetched when scope is 'specific')
+  const [productDiscountOverrides, setProductDiscountOverrides] = useState<Record<string, { enabled: boolean; amount: number | null }>>({})
+  const cartProductIds = cart.map((item) => item.id).sort().join(',')
+
+  useEffect(() => {
+    if (shipping.online_discount_scope !== 'specific' || !cartProductIds) {
+      setProductDiscountOverrides({})
+      return
+    }
+    const supabase = createClient()
+    if (!supabase) return
+    supabase
+      .from('products')
+      .select('id, prepaid_discount_enabled, prepaid_discount_amount')
+      .in('id', cartProductIds.split(','))
+      .then(({ data }) => {
+        const map: Record<string, { enabled: boolean; amount: number | null }> = {}
+        ;(data || []).forEach((p: any) => {
+          map[p.id] = { enabled: !!p.prepaid_discount_enabled, amount: p.prepaid_discount_amount ?? null }
+        })
+        setProductDiscountOverrides(map)
+      })
+  }, [shipping.online_discount_scope, cartProductIds])
+
   // Payment Method — default to first available method
   const codAvailable = shipping.cod_enabled !== false
   const onlineAvailable = shipping.online_payment_enabled !== false
-  const defaultMethod = codAvailable ? 'Cash on Delivery' : 'Online Payment (Razorpay)'
-  const [paymentMethod, setPaymentMethod] = useState<'Cash on Delivery' | 'Online Payment (Razorpay)'>(defaultMethod)
+  const defaultMethod = onlineAvailable ? 'Online Payment' : 'Cash on Delivery'
+  const [paymentMethod, setPaymentMethod] = useState<'Cash on Delivery' | 'Online Payment'>(defaultMethod)
 
   // Success Modal State
   const [placedOrder, setPlacedOrder] = useState<any>(null)
@@ -162,6 +187,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
 
   // Calculate checkout details
   const subtotal = cartTotal
+  const giftWrapTotal = cart.reduce((sum, item) => sum + (item.giftWrap ? (item.giftWrapFee ?? 0) * item.quantity : 0), 0)
   const shippingFee = subtotal >= (shipping.free_threshold ?? 1999) ? 0 : (shipping.flat_rate ?? 99)
   const codFee = paymentMethod === 'Cash on Delivery' ? (shipping.cod_charge ?? 50) : 0
   
@@ -175,11 +201,31 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   }
 
   const onlineDiscountFlat = shipping.online_discount ?? 0
-  const onlineDiscountAmount = paymentMethod === 'Online Payment (Razorpay)'
-    ? Math.min(subtotal, onlineDiscountFlat)
+  const onlineDiscountScope = shipping.online_discount_scope ?? 'all'
+  const onlineDiscountAmount = paymentMethod === 'Online Payment'
+    ? (onlineDiscountScope === 'specific'
+        ? cart.reduce((sum, item) => {
+            const override = productDiscountOverrides[item.id]
+            if (!override?.enabled) return sum
+            const amount = override.amount ?? onlineDiscountFlat
+            const lineTotal = item.price * item.quantity
+            return sum + Math.min(lineTotal, amount)
+          }, 0)
+        : Math.min(subtotal, onlineDiscountFlat))
     : 0
 
-  const grandTotal = Math.max(0, subtotal + shippingFee + codFee - discount - onlineDiscountAmount)
+  const grandTotal = Math.max(0, subtotal + giftWrapTotal + shippingFee + codFee - discount - onlineDiscountAmount)
+
+  // Prepaid discount amount for a single cart line (used to show a per-item badge)
+  const getItemPrepaidDiscount = (item: { id: string; price: number; quantity: number }) => {
+    const lineTotal = item.price * item.quantity
+    if (onlineDiscountScope === 'specific') {
+      const override = productDiscountOverrides[item.id]
+      if (!override?.enabled) return 0
+      return Math.min(lineTotal, override.amount ?? onlineDiscountFlat)
+    }
+    return onlineDiscountFlat > 0 ? Math.min(lineTotal, onlineDiscountFlat) : 0
+  }
 
   // Handle Coupon Apply
   const handleApplyCoupon = async () => {
@@ -222,7 +268,8 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
             id: orderData.orderId,
             total: grandTotal,
             items: [...cart],
-            shippingAddress: addressString
+            shippingAddress: addressString,
+            discountAmount: onlineDiscountAmount
           })
           clearCart()
         } else {
@@ -249,7 +296,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   // Execute checkout and place order
   const executeOrderPlacement = async () => {
     const addressString = `${profile.street}, ${profile.city}, ${profile.state} - ${profile.zipCode}`
-    const method = paymentMethod === 'Online Payment (Razorpay)' ? 'RAZORPAY' : 'COD'
+    const method = paymentMethod === 'Online Payment' ? 'RAZORPAY' : 'COD'
 
     // Save profile to localstorage on order place
     localStorage.setItem('gulshan-customer-profile', JSON.stringify(profile))
@@ -267,7 +314,8 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
           id: res.orderId,
           total: grandTotal,
           items: [...cart],
-          shippingAddress: addressString
+          shippingAddress: addressString,
+          discountAmount: onlineDiscountAmount
         })
         clearCart()
       }
@@ -345,12 +393,15 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
         <div className="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-emerald/10 blur-[100px] pointer-events-none" />
 
         <div className="relative">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-gold/30 bg-gold/10 shadow-[0_0_40px_rgba(212,175,55,0.25)]">
-            <CheckCircle2 className="h-8 w-8 text-gold" strokeWidth={1.5} />
+          <div className="mx-auto mb-5 relative flex h-16 w-16 items-center justify-center">
+            <span className="absolute inset-0 rounded-full bg-emerald/20 animate-ping" />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-emerald/30 bg-emerald/10 shadow-[0_0_40px_rgba(5,150,105,0.25)]">
+              <CheckCircle2 className="h-8 w-8 text-emerald" strokeWidth={1.5} />
+            </div>
           </div>
 
           <p className="eyebrow justify-center flex items-center gap-2">
-            <span className="h-px w-6 bg-gold/50" /> Order Confirmed
+            <span className="h-px w-6 bg-gold/50" /> Order Confirmed <span className="h-px w-6 bg-gold/50" />
           </p>
           <h2 className="font-display mt-4 text-4xl sm:text-5xl font-semibold gradient-gold-text">
             Thank You!
@@ -360,7 +411,17 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
             Your order has been placed successfully. Thank you for shopping with Unbox Society.
           </p>
 
-          <div className="mt-8 p-4 bg-black/20 rounded-2xl border border-gold/10 text-left space-y-3">
+          {placedOrder.discountAmount > 0 && (
+            <div className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-emerald to-emerald-deep text-white px-4 py-2 rounded-full shadow-lg shadow-emerald/30">
+              <Zap className="w-4 h-4 fill-current shrink-0" />
+              <span className="text-xs font-black uppercase tracking-wide">
+                You saved ₹{placedOrder.discountAmount.toLocaleString('en-IN')} paying online
+              </span>
+            </div>
+          )}
+
+          {/* Order meta card */}
+          <div className="mt-8 p-5 bg-white/70 backdrop-blur-md rounded-2xl border border-cream-line text-left space-y-3 shadow-[0_8px_25px_rgba(0,0,0,0.02)]">
             <div className="flex justify-between text-xs">
               <span className="text-ink/50 uppercase font-semibold tracking-wider">Order Number</span>
               <span className="font-bold text-gold">{placedOrder.order_number}</span>
@@ -373,7 +434,38 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
               <span className="text-ink/50 uppercase font-semibold tracking-wider">Payment Method</span>
               <span className="font-bold text-ink">{paymentMethod}</span>
             </div>
+            {placedOrder.shippingAddress && (
+              <div className="flex justify-between gap-4 text-xs pt-3 border-t border-cream-line">
+                <span className="text-ink/50 uppercase font-semibold tracking-wider shrink-0">Delivering To</span>
+                <span className="font-bold text-ink text-right">{placedOrder.shippingAddress}</span>
+              </div>
+            )}
           </div>
+
+          {/* Ordered items */}
+          {placedOrder.items?.length > 0 && (
+            <div className="mt-4 p-5 bg-white/70 backdrop-blur-md rounded-2xl border border-cream-line text-left shadow-[0_8px_25px_rgba(0,0,0,0.02)]">
+              <p className="text-[11px] uppercase font-bold tracking-wider text-ink/40 mb-3">
+                Items Ordered ({placedOrder.items.length})
+              </p>
+              <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                {placedOrder.items.map((item: any) => (
+                  <div key={item.cartItemId} className="flex items-center gap-3">
+                    <div className="relative w-12 h-14 rounded-lg overflow-hidden shrink-0 border border-cream-line/50 bg-cream">
+                      <Image src={item.image_url} alt={item.name} fill className="object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-ink truncate">{item.name}</p>
+                      <p className="text-[11px] text-ink/40">Qty {item.quantity}</p>
+                    </div>
+                    <span className="text-xs font-bold text-emerald shrink-0">
+                      ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -565,19 +657,21 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
 
             {onlineAvailable && (
               <label className={`flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                paymentMethod === 'Online Payment (Razorpay)'
+                paymentMethod === 'Online Payment'
                   ? 'border-emerald bg-emerald/5'
                   : 'border-cream-line bg-cream-deep hover:border-emerald/40'
               }`}>
                 <input
                   type="radio"
                   name="payment"
-                  checked={paymentMethod === 'Online Payment (Razorpay)'}
-                  onChange={() => setPaymentMethod('Online Payment (Razorpay)')}
+                  checked={paymentMethod === 'Online Payment'}
+                  onChange={() => setPaymentMethod('Online Payment')}
                   className="sr-only"
                 />
                 <span className="font-bold text-ink text-sm">
-                  Online Payment {shipping.online_discount ? `(₹${shipping.online_discount} Off)` : ''}
+                  Online Payment {onlineDiscountScope === 'specific'
+                    ? (cart.some((item) => getItemPrepaidDiscount(item) > 0) ? '(Discount on select items)' : '')
+                    : (shipping.online_discount ? `(₹${shipping.online_discount} Off)` : '')}
                 </span>
                 <span className="text-xs text-ink/50 mt-1">Pay securely via UPI, Cards, or Netbanking.</span>
               </label>
@@ -623,32 +717,60 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
                         <h4 className="font-semibold text-ink text-sm leading-snug line-clamp-2">{item.name}</h4>
                       </Link>
                       <span className="font-semibold text-emerald text-base shrink-0">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                        ₹{((item.price + (item.giftWrap ? (item.giftWrapFee ?? 0) : 0)) * item.quantity).toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <p className="text-xs text-ink/40">
-                      {item.variant_name ? `${item.variant_name} • ` : ''}₹{item.price} each
+                    <p className="text-xs text-ink/40 flex items-center gap-1.5 flex-wrap">
+                      {item.variant_name ? `${item.variant_name} • ` : ''}
+                      {item.originalPrice && item.originalPrice > item.price ? (
+                        <>
+                          <span className="line-through text-ink/30">₹{item.originalPrice.toLocaleString('en-IN')}</span>
+                          <span className="font-semibold text-emerald">₹{item.price.toLocaleString('en-IN')} each</span>
+                          <span className="text-[10px] font-bold text-orange-500">
+                            ({Math.round((1 - item.price / item.originalPrice) * 100)}% OFF)
+                          </span>
+                        </>
+                      ) : (
+                        <>₹{item.price} each</>
+                      )}
                     </p>
+                    {getItemPrepaidDiscount(item) > 0 && (
+                      <p className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-gradient-to-r from-emerald to-emerald-deep px-2 py-1 rounded-full shadow-sm shadow-emerald/30">
+                        <Zap className="w-3 h-3 fill-current shrink-0" />
+                        ₹{getItemPrepaidDiscount(item).toLocaleString('en-IN')} OFF ON PREPAID
+                      </p>
+                    )}
+                    {item.giftWrap && (
+                      <p className="inline-flex items-center gap-1 text-[10px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-1 rounded-full">
+                        🎁 Gift Wrapped (+₹{item.giftWrapFee?.toLocaleString('en-IN')})
+                      </p>
+                    )}
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center border border-cream-line rounded-full p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
-                          className="p-1 text-ink/60 hover:text-emerald rounded-full hover:bg-cream transition-colors"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-3 text-sm font-semibold text-ink">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                          className="p-1 text-ink/60 hover:text-emerald rounded-full hover:bg-cream transition-colors"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {item.isBundle ? (
+                        <span className="px-3 py-1 text-[11px] font-bold text-emerald bg-emerald/10 border border-emerald/20 rounded-full">
+                          Bundle Qty: {item.quantity}
+                        </span>
+                      ) : (
+                        <div className="flex items-center border border-cream-line rounded-full p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
+                            className="p-1 text-ink/60 hover:text-emerald rounded-full hover:bg-cream transition-colors"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="px-3 text-sm font-semibold text-ink">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
+                            className="p-1 text-ink/60 hover:text-emerald rounded-full hover:bg-cream transition-colors"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.cartItemId)}
@@ -670,6 +792,12 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
               <span className="text-ink/60">Subtotal</span>
               <span className="font-bold text-ink">₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
+            {giftWrapTotal > 0 && (
+              <div className="flex justify-between text-xs">
+                <span className="text-ink/60">🎁 Gift Wrap Fee</span>
+                <span className="font-bold text-ink">₹{giftWrapTotal.toLocaleString('en-IN')}</span>
+              </div>
+            )}
             <div className="flex justify-between text-xs">
               <span className="text-ink/60">Shipping</span>
               <span className="font-bold text-ink">

@@ -6,6 +6,7 @@ import ProductInfoEditor from '../../_components/ProductInfoEditor'
 import ProductFaqEditor from '../../_components/ProductFaqEditor'
 import { ProductVariantsEditor } from '../../_components/ProductVariantsEditor'
 import { ProductImagesEditor } from '../../_components/ProductImagesEditor'
+import { ProductStoryBlocksEditor } from '../../_components/ProductStoryBlocksEditor'
 
 export const metadata: Metadata = {
   title: 'Edit Product',
@@ -19,7 +20,7 @@ export default async function EditProductPage({
   const { id } = await params
   const supabase = await createClient()
 
-  const [productRes, categoriesRes, otherProductsRes, infoRes, faqRes, variantsRes, imagesRes] = await Promise.all([
+  const [productRes, categoriesRes, otherProductsRes, infoRes, faqRes, variantsRes, imagesRes, storyBlocksRes] = await Promise.all([
     supabase.from('products').select('*').eq('id', id).single(),
     supabase
       .from('categories')
@@ -48,6 +49,11 @@ export default async function EditProductPage({
       .order('created_at'),
     supabase
       .from('product_images')
+      .select('*')
+      .eq('product_id', id)
+      .order('sort_order'),
+    supabase
+      .from('product_story_blocks')
       .select('*')
       .eq('product_id', id)
       .order('sort_order'),
@@ -89,6 +95,13 @@ export default async function EditProductPage({
         <ProductImagesEditor
           product={productRes.data}
           images={imagesRes.data || []}
+        />
+      </div>
+
+      <div className="bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+        <ProductStoryBlocksEditor
+          productId={id}
+          blocks={storyBlocksRes.data || []}
         />
       </div>
 

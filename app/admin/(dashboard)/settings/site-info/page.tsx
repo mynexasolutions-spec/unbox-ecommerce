@@ -3,15 +3,27 @@
 import { useState, useEffect, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { updatePaymentToggles } from "@/actions/admin/shipping";
-import { Loader2, Save, Instagram, Facebook, Mail, Phone, CheckCircle2, Globe, CreditCard, Truck } from "lucide-react";
+import { Loader2, Save, Instagram, Facebook, Mail, Phone, CheckCircle2, Globe, CreditCard, Truck, Building2, FileText, MapPin, User } from "lucide-react";
 
 type Setting = { key: string; value: string; label: string };
+
+const CONTACT_KEYS = ["email", "phone", "instagram", "facebook"];
+const COMPANY_FIELDS: Setting[] = [
+  { key: "gst_number", value: "", label: "GST Number (GSTIN)" },
+  { key: "firm_name", value: "", label: "Firm Name" },
+  { key: "legal_name", value: "", label: "Legal Name" },
+  { key: "company_address", value: "", label: "Registered Company Address" },
+];
 
 const SETTING_ICONS: Record<string, any> = {
   email: Mail,
   phone: Phone,
   instagram: Instagram,
   facebook: Facebook,
+  gst_number: FileText,
+  firm_name: Building2,
+  legal_name: User,
+  company_address: MapPin,
 };
 
 export default function SiteInfoPage() {
@@ -36,7 +48,11 @@ export default function SiteInfoPage() {
       .from("site_settings")
       .select("key, value, label")
       .then(({ data }) => {
-        if (data) setSettings(data as Setting[]);
+        const existing = (data as Setting[]) || [];
+        const missingCompanyFields = COMPANY_FIELDS.filter(
+          (f) => !existing.some((s) => s.key === f.key)
+        );
+        setSettings([...existing, ...missingCompanyFields]);
         setLoading(false);
       });
 
@@ -116,7 +132,7 @@ export default function SiteInfoPage() {
 
       {/* Contact & Social Fields */}
       <div className="bg-white border border-cream-line rounded-2xl p-6 space-y-5">
-        {settings.map((setting) => {
+        {settings.filter((s) => CONTACT_KEYS.includes(s.key)).map((setting) => {
           const Icon = SETTING_ICONS[setting.key] || Globe;
           return (
             <div key={setting.key}>
@@ -127,6 +143,40 @@ export default function SiteInfoPage() {
                 <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/30" />
                 <input
                   type={setting.key === "email" ? "email" : "text"}
+                  value={setting.value}
+                  onChange={(e) => handleChange(setting.key, e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-cream border border-cream-line text-ink text-sm focus:outline-none focus:border-gold/60 transition-colors placeholder:text-ink/20 font-medium"
+                  placeholder={`Enter ${setting.label || setting.key}`}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Company / GST Details */}
+      <div className="bg-white border border-cream-line rounded-2xl p-6 space-y-5">
+        <div>
+          <h2 className="text-base font-bold text-ink flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-gold" />
+            Company / GST Details
+          </h2>
+          <p className="text-ink/50 text-xs mt-1 font-medium">
+            Shown in the website Footer for legal &amp; compliance purposes.
+          </p>
+        </div>
+
+        {settings.filter((s) => !CONTACT_KEYS.includes(s.key)).map((setting) => {
+          const Icon = SETTING_ICONS[setting.key] || Globe;
+          return (
+            <div key={setting.key}>
+              <label className="block text-xs font-semibold uppercase tracking-widest text-gold mb-2">
+                {setting.label || setting.key}
+              </label>
+              <div className="relative">
+                <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/30" />
+                <input
+                  type="text"
                   value={setting.value}
                   onChange={(e) => handleChange(setting.key, e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-cream border border-cream-line text-ink text-sm focus:outline-none focus:border-gold/60 transition-colors placeholder:text-ink/20 font-medium"
@@ -204,8 +254,8 @@ export default function SiteInfoPage() {
               <CreditCard className="w-4 h-4 text-blue-500" />
             </div>
             <div>
-              <p className="text-sm font-bold text-ink">Online Payment (Razorpay)</p>
-              <p className="text-xs text-ink/50 mt-0.5">UPI, Cards, Netbanking — secure digital payments via Razorpay.</p>
+              <p className="text-sm font-bold text-ink">Online Payment</p>
+              <p className="text-xs text-ink/50 mt-0.5">UPI, Cards, Netbanking — secure digital payments.</p>
             </div>
           </div>
           <label className="relative inline-flex items-center cursor-pointer shrink-0">

@@ -72,9 +72,12 @@ export async function createProduct(
   const bundleBuy1Text = formData.get('bundle_buy1_text') as string
   const bundleBuy1Discount = formData.get('bundle_buy1_discount') ? parseFloat(formData.get('bundle_buy1_discount') as string) : null
   const giftWrapPrice = formData.get('gift_wrap_price') ? parseFloat(formData.get('gift_wrap_price') as string) : null
+  const giftWrapEnabled = formData.get('gift_wrap_enabled') === 'on'
   const stockAlertText = formData.get('stock_alert_text') as string
   const videoUrls = formData.get('video_urls') as string
   const videoCaption = formData.get('video_caption') as string
+  const prepaidDiscountEnabled = formData.get('prepaid_discount_enabled') === 'on'
+  const prepaidDiscountAmount = formData.get('prepaid_discount_amount') ? parseFloat(formData.get('prepaid_discount_amount') as string) : null
 
   if (!name) {
     return { error: 'Product name is required' }
@@ -108,9 +111,12 @@ export async function createProduct(
     bundle_buy1_text: bundleBuy1Text || null,
     bundle_buy1_discount: bundleBuy1Discount,
     gift_wrap_price: giftWrapPrice,
+    gift_wrap_enabled: giftWrapEnabled,
     stock_alert_text: stockAlertText || null,
     video_urls: videoUrls || null,
     video_caption: videoCaption || null,
+    prepaid_discount_enabled: prepaidDiscountEnabled,
+    prepaid_discount_amount: prepaidDiscountAmount,
   }).select('id').single()
 
   if (error) {
@@ -150,9 +156,12 @@ export async function updateProduct(
   const bundleBuy1Text = formData.get('bundle_buy1_text') as string
   const bundleBuy1Discount = formData.get('bundle_buy1_discount') ? parseFloat(formData.get('bundle_buy1_discount') as string) : null
   const giftWrapPrice = formData.get('gift_wrap_price') ? parseFloat(formData.get('gift_wrap_price') as string) : null
+  const giftWrapEnabled = formData.get('gift_wrap_enabled') === 'on'
   const stockAlertText = formData.get('stock_alert_text') as string
   const videoUrls = formData.get('video_urls') as string
   const videoCaption = formData.get('video_caption') as string
+  const prepaidDiscountEnabled = formData.get('prepaid_discount_enabled') === 'on'
+  const prepaidDiscountAmount = formData.get('prepaid_discount_amount') ? parseFloat(formData.get('prepaid_discount_amount') as string) : null
 
   if (!id || !name) {
     return { error: 'Product ID and name are required' }
@@ -182,9 +191,12 @@ export async function updateProduct(
     bundle_buy1_text: bundleBuy1Text || null,
     bundle_buy1_discount: bundleBuy1Discount,
     gift_wrap_price: giftWrapPrice,
+    gift_wrap_enabled: giftWrapEnabled,
     stock_alert_text: stockAlertText || null,
     video_urls: videoUrls || null,
     video_caption: videoCaption || null,
+    prepaid_discount_enabled: prepaidDiscountEnabled,
+    prepaid_discount_amount: prepaidDiscountAmount,
   }
 
   // Handle color variant grouping updates
@@ -377,6 +389,73 @@ export async function reorderProductImages(
   for (let i = 0; i < orderedIds.length; i++) {
     await supabase
       .from('product_images')
+      .update({ sort_order: i })
+      .eq('id', orderedIds[i])
+      .eq('product_id', productId)
+  }
+
+  revalidatePath(`/admin/products/${productId}/edit`)
+  return { success: true }
+}
+
+// ─── Product Story Block CRUD ─────────────────────────────
+
+export async function addProductStoryBlock(
+  productId: string,
+  caption: string,
+  mediaType: 'image' | 'video',
+  mediaUrl: string
+): Promise<ActionResult> {
+  const supabase = await createClient()
+
+  const { data: maxSort } = await supabase
+    .from('product_story_blocks')
+    .select('sort_order')
+    .eq('product_id', productId)
+    .order('sort_order', { ascending: false })
+    .limit(1)
+    .single()
+
+  const nextSort = maxSort ? maxSort.sort_order + 1 : 0
+
+  const { error } = await supabase.from('product_story_blocks').insert({
+    product_id: productId,
+    caption,
+    media_type: mediaType,
+    media_url: mediaUrl,
+    sort_order: nextSort,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath(`/admin/products/${productId}/edit`)
+  return { success: true }
+}
+
+export async function deleteProductStoryBlock(blockId: string, productId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+
+  const { error } = await supabase.from('product_story_blocks').delete().eq('id', blockId)
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath(`/admin/products/${productId}/edit`)
+  return { success: true }
+}
+
+export async function reorderProductStoryBlocks(
+  productId: string,
+  orderedIds: string[]
+): Promise<ActionResult> {
+  const supabase = await createClient()
+
+  for (let i = 0; i < orderedIds.length; i++) {
+    await supabase
+      .from('product_story_blocks')
       .update({ sort_order: i })
       .eq('id', orderedIds[i])
       .eq('product_id', productId)

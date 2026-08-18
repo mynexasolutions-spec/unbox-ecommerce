@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import ProductGallery from './ProductGallery'
 import ProductDetailActions from './ProductDetailActions'
-import { ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react'
+import ProductStoryBlocks from './ProductStoryBlocks'
+import { ChevronLeft, ChevronRight, Volume2, VolumeX, Zap } from 'lucide-react'
 import Link from 'next/link'
 
 type ProductImage = {
@@ -34,6 +35,7 @@ type ProductViewSectionProps = {
     bundle_buy1_text?: string | null
     bundle_buy1_discount?: number | null
     gift_wrap_price?: number | null
+    gift_wrap_enabled?: boolean
     stock_alert_text?: string | null
     video_urls?: string | null
     video_caption?: string | null
@@ -45,6 +47,8 @@ type ProductViewSectionProps = {
   colorVariants?: { id: string; name: string; slug: string; color_hex: string | null }[]
   avgRating?: number | null
   reviewCount?: number
+  storyBlocks?: { caption: string | null; media_type: 'image' | 'video'; media_url: string; sort_order: number }[]
+  prepaidDiscount?: number
 }
 
 const COLOR_MAP: Record<string, string> = {
@@ -92,6 +96,8 @@ export default function ProductViewSection({
   colorVariants = [],
   avgRating,
   reviewCount = 0,
+  storyBlocks = [],
+  prepaidDiscount = 0,
 }: ProductViewSectionProps) {
   // Extract all unique color names assigned to images
   const uniqueColors = Array.from(
@@ -158,6 +164,17 @@ export default function ProductViewSection({
 
       {/* Right: Product Details & Purchase Form */}
       <div className="space-y-8 md:col-start-2 md:row-start-1 md:row-span-2">
+        {prepaidDiscount > 0 && (
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald to-emerald-deep text-white pl-3 pr-4 py-2 rounded-full shadow-lg shadow-emerald/30">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 shrink-0">
+              <Zap className="w-3.5 h-3.5 fill-current" />
+            </span>
+            <span className="text-xs md:text-[13px] font-black uppercase tracking-wide">
+              Get ₹{prepaidDiscount.toLocaleString('en-IN')} OFF on Prepaid Payment
+            </span>
+          </div>
+        )}
+
         <div>
           <span className="text-xs uppercase tracking-wider text-gold font-bold">
             {categoryName}
@@ -267,6 +284,7 @@ export default function ProductViewSection({
             bundle_buy1_text: product.bundle_buy1_text,
             bundle_buy1_discount: product.bundle_buy1_discount,
             gift_wrap_price: product.gift_wrap_price,
+            gift_wrap_enabled: product.gift_wrap_enabled,
             stock_alert_text: product.stock_alert_text,
           }}
           selectedColor={selectedColor}
@@ -337,6 +355,9 @@ export default function ProductViewSection({
           )}
         </div>
       )}
+
+      {/* Story Blocks (captioned image/video highlights) */}
+      <ProductStoryBlocks blocks={storyBlocks} />
 
       {/* Reels Video Showcase */}
       {videoUrlsList.length > 0 && (

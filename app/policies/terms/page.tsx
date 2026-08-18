@@ -40,7 +40,7 @@ export default function TermsConditions() {
           heading: "Payment Terms",
           content: (
             <p>
-              We use Razorpay as our primary payment gateway. By making a purchase, you agree to Razorpay&apos;s terms of service regarding payment processing. Prices for our products are subject to change without notice.
+              We use a trusted third-party payment gateway to process payments securely. By making a purchase, you agree to our payment partner&apos;s terms of service regarding payment processing. Prices for our products are subject to change without notice.
             </p>
           ),
         },

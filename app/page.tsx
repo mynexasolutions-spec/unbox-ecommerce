@@ -17,6 +17,7 @@ import { getFeaturedProductConfig, getFeaturedProductFeatures } from "@/actions/
 import { getGlobalFaqs, getFaqSectionConfig } from "@/actions/global_faqs";
 import { getAnnouncement } from "@/actions/admin/announcements";
 import { getHeroSettings } from "@/actions/admin/hero";
+import { getShippingSettings } from "@/actions/admin/shipping";
 
 export default async function Home() {
   const announcement = await getAnnouncement();
@@ -108,7 +109,8 @@ export default async function Home() {
         .from("products")
         .select(`
           id, name, price, "oldPrice", badge, rating, short_description, description, featured_image_url, image_url, category_id,
-          show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, stock_alert_text,
+          show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, gift_wrap_enabled, stock_alert_text,
+          prepaid_discount_enabled, prepaid_discount_amount,
           product_images ( image_url ),
           product_variants ( id, variant_name, price, original_price, stock_quantity ),
           product_information ( label, value, display_order )
@@ -122,7 +124,8 @@ export default async function Home() {
         .from("products")
         .select(`
           id, name, price, "oldPrice", badge, rating, short_description, description, featured_image_url, image_url, category_id,
-          show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, stock_alert_text,
+          show_bundle_checkout, bundle_buy2_text, bundle_buy1_text, bundle_buy1_discount, gift_wrap_price, gift_wrap_enabled, stock_alert_text,
+          prepaid_discount_enabled, prepaid_discount_amount,
           product_images ( image_url ),
           product_variants ( id, variant_name, price, original_price, stock_quantity ),
           product_information ( label, value, display_order )
@@ -166,6 +169,17 @@ export default async function Home() {
       }
     }
   }
+
+  // Resolve the prepaid discount amount applicable to the featured product
+  const shippingSettings = await getShippingSettings();
+  const onlineDiscountScope = shippingSettings.online_discount_scope ?? 'all';
+  const featuredPrepaidDiscount = matchedProduct
+    ? (onlineDiscountScope === 'specific'
+        ? (matchedProduct.prepaid_discount_enabled
+            ? Number(matchedProduct.prepaid_discount_amount ?? shippingSettings.online_discount ?? 0)
+            : 0)
+        : Number(shippingSettings.online_discount ?? 0))
+    : 0;
 
   // Find category name from the loaded categories list
   const matchedCategoryName = matchedProduct && categories
@@ -227,6 +241,7 @@ export default async function Home() {
                   bundle_buy1_text: matchedProduct.bundle_buy1_text,
                   bundle_buy1_discount: matchedProduct.bundle_buy1_discount ? Number(matchedProduct.bundle_buy1_discount) : undefined,
                   gift_wrap_price: matchedProduct.gift_wrap_price ? Number(matchedProduct.gift_wrap_price) : undefined,
+                  gift_wrap_enabled: matchedProduct.gift_wrap_enabled,
                   stock_alert_text: matchedProduct.stock_alert_text,
                 }}
                 images={matchedProduct.product_images?.map((img: any) => ({ image_url: img.image_url })) || []}
@@ -235,6 +250,7 @@ export default async function Home() {
                 categoryName={matchedCategoryName || "Spotlight"}
                 avgRating={matchedProduct._avgRating}
                 reviewCount={matchedProduct._reviewCount}
+                prepaidDiscount={featuredPrepaidDiscount}
               />
             </div>
           </section>

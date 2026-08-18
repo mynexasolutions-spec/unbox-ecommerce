@@ -4,10 +4,19 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { navLinks, SITE } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
-import { Facebook, Instagram, Youtube, Send, ShieldCheck } from "lucide-react";
+import { Facebook, Instagram, Youtube, ShieldCheck } from "lucide-react";
 
 type FooterCategory = { id: string; name: string };
-type SiteInfo = { email: string; phone: string; instagram: string; facebook: string };
+type SiteInfo = {
+  email: string;
+  phone: string;
+  instagram: string;
+  facebook: string;
+  firm_name: string;
+  legal_name: string;
+  gst_number: string;
+  company_address: string;
+};
 
 export default function Footer() {
   const [categories, setCategories] = useState<FooterCategory[]>([]);
@@ -16,6 +25,10 @@ export default function Footer() {
     phone: SITE.phone,
     instagram: '#',
     facebook: '#',
+    firm_name: '',
+    legal_name: '',
+    gst_number: '',
+    company_address: '',
   });
 
   useEffect(() => {
@@ -43,6 +56,10 @@ export default function Footer() {
           phone: map['phone'] || SITE.phone,
           instagram: map['instagram'] || '#',
           facebook: map['facebook'] || '#',
+          firm_name: map['firm_name'] || '',
+          legal_name: map['legal_name'] || '',
+          gst_number: map['gst_number'] || '',
+          company_address: map['company_address'] || '',
         });
       })
       .catch(() => {});
@@ -64,13 +81,10 @@ export default function Footer() {
               <Image
                 src="/logo.png"
                 alt="Unbox Society logo"
-                width={46}
-                height={46}
-                className="h-11 w-11 object-contain filter drop-shadow-[0_0_10px_rgba(255,94,132,0.25)]"
+                width={180}
+                height={56}
+                className="h-12 w-auto md:h-16 md:w-auto object-contain filter drop-shadow-[0_0_10px_rgba(255,94,132,0.25)]"
               />
-              <span className="font-display font-extrabold text-xl tracking-wide">
-                <span className="gradient-gold-text">Unbox</span> Society
-              </span>
             </div>
             <p className="text-ink/60 text-sm leading-relaxed max-w-xs font-semibold">
               Fun finds, giftable surprises &amp; things worth unboxing. Connecting hearts across the miles.
@@ -150,37 +164,38 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Company Details */}
           <div className="space-y-5">
-            <div>
-              <h4 className="font-display text-[15px] font-bold tracking-widest uppercase text-gold mb-4">Newsletter</h4>
-              <p className="text-ink/60 text-sm font-semibold">Subscribe to receive updates, access to exclusive deals, and more.</p>
-            </div>
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="flex gap-2"
-            >
-              <input
-                type="email"
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="w-full rounded-full border border-cream-line/80 bg-white/90 text-ink text-sm px-4 py-3 placeholder:text-ink/40 focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/30 transition-all duration-300"
-              />
-              <button
-                type="submit"
-                aria-label="Subscribe to newsletter"
-                className="shrink-0 rounded-full bg-gold hover:bg-gold-light text-white p-3 hover:-translate-y-0.5 hover:shadow-[0_4px_15px_rgba(255,94,132,0.4)] transition-all duration-300"
-              >
-                <Send className="w-4.5 h-4.5" />
-              </button>
-            </form>
+            <h4 className="font-display text-[15px] font-bold tracking-widest uppercase text-gold mb-4">Company Details</h4>
             <ul className="space-y-2.5 text-sm text-ink/75 font-semibold">
-              <li>
-                <a href={`mailto:${siteInfo.email}`} className="hover:text-gold transition-colors duration-200 break-all">{siteInfo.email}</a>
-              </li>
-              <li>
-                <a href={`tel:${siteInfo.phone}`} className="hover:text-gold transition-colors duration-200">{siteInfo.phone}</a>
-              </li>
+              {siteInfo.gst_number && (
+                <li>GSTIN: {siteInfo.gst_number}</li>
+              )}
+              {siteInfo.firm_name && (
+                <li>Firm Name: {siteInfo.firm_name}</li>
+              )}
+              {siteInfo.legal_name && (
+                <li>Legal Name: {siteInfo.legal_name}</li>
+              )}
+              {siteInfo.company_address && (
+                <li className="leading-relaxed">Address: {siteInfo.company_address}</li>
+              )}
+              {siteInfo.phone && (
+                <li>
+                  Ph:{" "}
+                  <a href={`tel:${siteInfo.phone}`} className="hover:text-gold transition-colors duration-200">
+                    {siteInfo.phone}
+                  </a>
+                </li>
+              )}
+              {siteInfo.email && (
+                <li>
+                  Email:{" "}
+                  <a href={`mailto:${siteInfo.email}`} className="hover:text-gold transition-colors duration-200 break-all">
+                    {siteInfo.email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

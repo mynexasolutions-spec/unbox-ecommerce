@@ -19,8 +19,7 @@ const DEFAULT_ANNOUNCEMENT =
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const { cartCount } = useCart();
+  const { cartCount, isCartOpen, openCart, closeCart } = useCart();
   const [user, setUser] = useState<any>(null);
   const isAdmin = user && (user.email === 'admin@unboxsociety.com' || user.user_metadata?.role === 'admin');
   const [searchQuery, setSearchQuery] = useState("");
@@ -271,7 +270,7 @@ export default function Header() {
             )}
 
             <button
-              onClick={() => setCartOpen(true)}
+              onClick={() => openCart()}
               className="relative text-ink/70 hover:text-emerald transition-colors"
               title="Shopping Cart"
             >
@@ -317,7 +316,7 @@ export default function Header() {
               <Search className="w-5 h-5" />
             </button>
             <button
-              onClick={() => setCartOpen(true)}
+              onClick={() => openCart()}
               className="relative h-10 w-10 flex items-center justify-center rounded-full text-ink hover:text-emerald transition-all shrink-0"
               title="Shopping Cart"
             >
@@ -497,7 +496,7 @@ export default function Header() {
 
 
 
-      <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} shipping={shipping} />
+      <CartDrawer isOpen={isCartOpen} onClose={closeCart} shipping={shipping} />
     </>
   );
 }

@@ -171,9 +171,16 @@ export default async function AdminOrderDetailsPage({
                           {href ? (
                             <Link href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 group">
                               {thumbnail}
-                              <span className="font-medium text-stone-900 group-hover:text-orange-600 transition-colors">
-                                {item.product_name}
-                              </span>
+                              <div>
+                                <span className="font-medium text-stone-900 group-hover:text-orange-600 transition-colors">
+                                  {item.product_name}
+                                </span>
+                                {item.is_gift_wrapped && (
+                                  <span className="block text-[11px] text-orange-600 font-semibold mt-0.5">
+                                    🎁 Gift Wrapped (+₹{item.gift_wrap_fee})
+                                  </span>
+                                )}
+                              </div>
                             </Link>
                           ) : (
                             <div className="flex items-center gap-3">
@@ -183,6 +190,11 @@ export default async function AdminOrderDetailsPage({
                                 <span className="block text-[11px] text-stone-400 font-medium">
                                   {product ? 'Inactive — not viewable on site' : 'Product no longer available'}
                                 </span>
+                                {item.is_gift_wrapped && (
+                                  <span className="block text-[11px] text-orange-600 font-semibold mt-0.5">
+                                    🎁 Gift Wrapped (+₹{item.gift_wrap_fee})
+                                  </span>
+                                )}
                               </div>
                             </div>
                           )}
@@ -220,24 +232,52 @@ export default async function AdminOrderDetailsPage({
               Payment Summary
             </h3>
             
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between text-stone-600">
-                <span>Subtotal</span>
-                <span className="font-medium text-stone-900">₹{order.subtotal}</span>
-              </div>
-              <div className="flex justify-between text-stone-600">
-                <span>Shipping</span>
-                {order.shipping_cost === 0 ? (
-                  <span className="font-medium text-green-600">Free</span>
-                ) : (
-                  <span className="font-medium text-stone-900">₹{order.shipping_cost}</span>
-                )}
-              </div>
-              <div className="pt-3 border-t border-stone-200 flex justify-between items-center">
-                <span className="font-bold text-stone-900">Total</span>
-                <span className="text-xl font-bold text-orange-600">₹{order.total_amount}</span>
-              </div>
-            </div>
+            {(() => {
+              const giftWrapTotal = (order.order_items || []).reduce((sum: number, item: any) =>
+                sum + (item.is_gift_wrapped ? Number(item.gift_wrap_fee) * item.quantity : 0), 0)
+              // orders doesn't store cod_cost / prepaid_discount separately — back it out from the
+              // known total_amount formula (subtotal + gift_wrap + shipping + cod - prepaid_discount)
+              const remainder = Number(order.total_amount) - Number(order.subtotal) - Number(order.shipping_cost) - giftWrapTotal
+
+              return (
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between text-stone-600">
+                    <span>Subtotal</span>
+                    <span className="font-medium text-stone-900">₹{order.subtotal}</span>
+                  </div>
+                  {giftWrapTotal > 0 && (
+                    <div className="flex justify-between text-stone-600">
+                      <span>🎁 Gift Wrap Fee</span>
+                      <span className="font-medium text-stone-900">₹{giftWrapTotal}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-stone-600">
+                    <span>Shipping</span>
+                    {order.shipping_cost === 0 ? (
+                      <span className="font-medium text-green-600">Free</span>
+                    ) : (
+                      <span className="font-medium text-stone-900">₹{order.shipping_cost}</span>
+                    )}
+                  </div>
+                  {remainder > 0.5 && (
+                    <div className="flex justify-between text-stone-600">
+                      <span>COD Charge</span>
+                      <span className="font-medium text-stone-900">₹{Math.round(remainder)}</span>
+                    </div>
+                  )}
+                  {remainder < -0.5 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Prepaid Discount</span>
+                      <span className="font-medium">-₹{Math.round(Math.abs(remainder))}</span>
+                    </div>
+                  )}
+                  <div className="pt-3 border-t border-stone-200 flex justify-between items-center">
+                    <span className="font-bold text-stone-900">Total</span>
+                    <span className="text-xl font-bold text-orange-600">₹{order.total_amount}</span>
+                  </div>
+                </div>
+              )
+            })()}
 
             <div className="mt-6 pt-6 border-t border-stone-200">
               <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Payment Method</p>

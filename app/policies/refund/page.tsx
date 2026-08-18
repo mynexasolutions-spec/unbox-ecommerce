@@ -64,7 +64,7 @@ export default async function RefundPolicy() {
           heading: "Refunds for Prepaid Orders",
           content: (
             <p>
-              If your prepaid order is cancelled before dispatch, you&apos;ll receive a 100% refund to your original payment method via Razorpay, processed within 5–7 business days. Once an order has shipped, refunds are not issued — only exchanges as described above.
+              If your prepaid order is cancelled before dispatch, you&apos;ll receive a 100% refund to your original payment method, processed within 5–7 business days. Once an order has shipped, refunds are not issued — only exchanges as described above.
             </p>
           ),
         },

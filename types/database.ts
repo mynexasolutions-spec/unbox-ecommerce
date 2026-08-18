@@ -75,9 +75,12 @@ export interface Product {
   bundle_buy1_text?: string | null
   bundle_buy1_discount?: number | null
   gift_wrap_price?: number | null
+  gift_wrap_enabled?: boolean
   stock_alert_text?: string | null
   video_urls?: string | null
   video_caption?: string | null
+  prepaid_discount_enabled?: boolean
+  prepaid_discount_amount?: number | null
 }
 
 // ─── Product Variants ────────────────────────────────────────

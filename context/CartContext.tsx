@@ -7,27 +7,35 @@ export type CartItem = {
   id: string
   name: string
   price: number
+  originalPrice?: number
   image_url: string
   quantity: number
   category_name?: string
   variant_id?: string
   variant_name?: string
+  isBundle?: boolean
+  giftWrap?: boolean
+  giftWrapFee?: number
 }
 
 type CartContextType = {
   cart: CartItem[]
-  addToCart: (item: Omit<CartItem, 'quantity' | 'cartItemId'>) => void
+  addToCart: (item: Omit<CartItem, 'quantity' | 'cartItemId'>, options?: { openDrawer?: boolean }) => void
   removeFromCart: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
   clearCart: () => void
   cartCount: number
   cartTotal: number
+  isCartOpen: boolean
+  openCart: () => void
+  closeCart: () => void
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([])
+  const [isCartOpen, setIsCartOpen] = useState(false)
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -50,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart])
 
-  const addToCart = (item: Omit<CartItem, 'quantity' | 'cartItemId'>) => {
+  const addToCart = (item: Omit<CartItem, 'quantity' | 'cartItemId'>, options?: { openDrawer?: boolean }) => {
     const cartItemId = `${item.id}-${item.variant_id || 'default'}`
     setCart((prev) => {
       const existing = prev.find((i) => i.cartItemId === cartItemId)
@@ -61,6 +69,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { ...item, cartItemId, quantity: 1 }]
     })
+    if (options?.openDrawer !== false) {
+      setIsCartOpen(true)
+    }
   }
 
   const removeFromCart = (cartItemId: string) => {
@@ -94,6 +105,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         cartCount,
         cartTotal,
+        isCartOpen,
+        openCart: () => setIsCartOpen(true),
+        closeCart: () => setIsCartOpen(false),
       }}
     >
       {children}

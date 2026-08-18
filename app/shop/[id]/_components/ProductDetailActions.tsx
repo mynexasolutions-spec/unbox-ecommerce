@@ -29,6 +29,7 @@ type ProductItem = {
   bundle_buy1_text?: string | null
   bundle_buy1_discount?: number | null
   gift_wrap_price?: number | null
+  gift_wrap_enabled?: boolean
   stock_alert_text?: string | null
 }
 
@@ -84,15 +85,19 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
     const cartItem = {
       id: product.id,
       name: product.name + nameSuffix,
-      price: itemPrice + (giftWrap ? wrapFee : 0),
+      price: itemPrice,
+      originalPrice: type === "bundle1" ? currentPrice : undefined,
       image_url: product.image_url,
       category_name: product.category_name || "Catalog",
       variant_id: `${selectedVariant?.id || 'default'}-${selectedColor || 'default'}`,
-      variant_name: `${getDisplayName(selectedVariant?.variant_name || '')}${selectedColor ? ` (${selectedColor})` : ''}`
+      variant_name: `${getDisplayName(selectedVariant?.variant_name || '')}${selectedColor ? ` (${selectedColor})` : ''}`,
+      isBundle: type === "bundle1" || type === "bundle2",
+      giftWrap,
+      giftWrapFee: giftWrap ? wrapFee : 0,
     };
 
     for (let i = 0; i < qty; i++) {
-      addToCart(cartItem);
+      addToCart(cartItem, { openDrawer: false });
     }
 
     router.push("/checkout");
@@ -153,7 +158,7 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
   const cartItem = cart.find(item => item.cartItemId === cartItemId)
   const currentQty = cartItem ? cartItem.quantity : 0
 
-  const handleAdd = () => {
+  const handleAdd = (openDrawer: boolean = true) => {
     if (product.variants.length > 0 && !selectedVariant) {
       showToast("Please select a size/variant first.", "error")
       return
@@ -164,6 +169,8 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
       return
     }
 
+    const wrapFee = product.gift_wrap_price != null ? Number(product.gift_wrap_price) : 100
+
     for (let i = 0; i < quantity; i++) {
       addToCart({
         id: product.id,
@@ -172,14 +179,18 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
         image_url: product.image_url,
         category_name: product.category_name,
         variant_id: `${selectedVariant?.id || 'default'}-${selectedColor || 'default'}`,
-        variant_name: `${getDisplayName(selectedVariant?.variant_name || '')}${selectedColor ? ` (${selectedColor})` : ''}`
-      })
+        variant_name: `${getDisplayName(selectedVariant?.variant_name || '')}${selectedColor ? ` (${selectedColor})` : ''}`,
+        giftWrap,
+        giftWrapFee: giftWrap ? wrapFee : 0,
+      }, { openDrawer })
     }
-    showToast(`${quantity} × ${product.name} added to cart successfully!`, "success")
+    if (openDrawer) {
+      showToast(`${quantity} × ${product.name} added to cart successfully!`, "success")
+    }
   }
 
   const handleBuyNow = () => {
-    handleAdd()
+    handleAdd(false)
     router.push('/checkout')
   }
 
@@ -205,10 +216,6 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
               SAVE ₹{(currentOldPrice - currentPrice).toLocaleString("en-IN", { minimumFractionDigits: 0 })}
             </span>
           )}
-        </div>
-        <div className="text-[10px] font-black text-orange-500/80 tracking-wider uppercase flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-ping" />
-          SUMMER SALE IS LIVE
         </div>
 
         {/* Variant Selector */}
@@ -263,40 +270,48 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
         )}
 
         {/* Direct Bundle CTAs */}
-        <div className="mt-3.5 flex flex-col gap-2.5">
-          <button
-            onClick={() => handleCheckoutBundle(2, "bundle2")}
-            disabled={selectedVariant ? selectedVariant.stock_quantity <= 0 : false}
-            className="group relative overflow-hidden w-full text-center rounded-xl bg-orange-500 text-white font-extrabold py-3 hover:bg-orange-600 transition-all duration-300 hover:shadow-[0_8px_20px_rgba(255,94,132,0.25)] hover:-translate-y-0.5 active:translate-y-0 transform text-xs md:text-sm tracking-wide flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {product.bundle_buy2_text || "BUY 2 (GET FREE SURPRISE GIFT)"}
-          </button>
-          <button
-            onClick={() => handleCheckoutBundle(1, "bundle1")}
-            disabled={selectedVariant ? selectedVariant.stock_quantity <= 0 : false}
-            className="w-full text-center rounded-xl border-2 border-orange-500 bg-white hover:bg-orange-50/15 text-orange-500 text-[12px] md:text-xs font-extrabold py-2.5 hover:border-orange-600 hover:scale-[1.005] hover:shadow-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {product.bundle_buy1_text || "BUY 1 ( 20% FLAT OFF )"}
-          </button>
-        </div>
+        {(product.bundle_buy2_text || product.bundle_buy1_text) && (
+          <div className="mt-3.5 flex flex-col md:flex-row items-stretch gap-2.5">
+            {product.bundle_buy2_text && (
+              <button
+                onClick={() => handleCheckoutBundle(2, "bundle2")}
+                disabled={selectedVariant ? selectedVariant.stock_quantity <= 0 : false}
+                className="group relative overflow-hidden text-center rounded-xl bg-orange-500 text-white font-extrabold py-3 px-3 hover:bg-orange-600 transition-all duration-300 hover:shadow-[0_8px_20px_rgba(255,94,132,0.25)] hover:-translate-y-0.5 active:translate-y-0 transform text-[11px] md:text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed w-full md:flex-1 md:whitespace-nowrap"
+              >
+                {product.bundle_buy2_text}
+              </button>
+            )}
+            {product.bundle_buy1_text && (
+              <button
+                onClick={() => handleCheckoutBundle(1, "bundle1")}
+                disabled={selectedVariant ? selectedVariant.stock_quantity <= 0 : false}
+                className="text-center rounded-xl border-2 border-orange-500 bg-white hover:bg-orange-50/15 text-orange-500 text-[11px] md:text-xs font-extrabold py-2.5 px-3 hover:border-orange-600 hover:scale-[1.005] hover:shadow-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed w-full md:flex-1 md:whitespace-nowrap"
+              >
+                {product.bundle_buy1_text}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Gift wrap custom card */}
-        <label className="mt-3.5 flex items-center justify-between bg-white border border-dashed border-orange-500/35 hover:border-orange-500/80 rounded-xl p-2.5 cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
-          <div className="flex items-center gap-2.5">
-            <input 
-              type="checkbox" 
-              checked={giftWrap}
-              onChange={(e) => setGiftWrap(e.target.checked)}
-              className="rounded border-orange-500/30 text-orange-500 focus:ring-orange-500 bg-white h-4 w-4 cursor-pointer"
-            />
-            <span className="text-[12px] font-extrabold text-ink/90 flex items-center gap-1.5">
-              🎁 Make it a Gift Wrap (+ ₹{wrapFee})
+        {product.gift_wrap_enabled !== false && (
+          <label className="mt-3.5 flex items-center justify-between bg-white border border-dashed border-orange-500/35 hover:border-orange-500/80 rounded-xl p-2.5 cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={giftWrap}
+                onChange={(e) => setGiftWrap(e.target.checked)}
+                className="rounded border-orange-500/30 text-orange-500 focus:ring-orange-500 bg-white h-4 w-4 cursor-pointer"
+              />
+              <span className="text-[12px] font-extrabold text-ink/90 flex items-center gap-1.5">
+                🎁 Make it a Gift Wrap (+ ₹{wrapFee})
+              </span>
+            </div>
+            <span className="border border-dashed border-orange-500 text-orange-500 text-[9.5px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-orange-50/50 flex items-center gap-1 shadow-sm shrink-0">
+              Special Touch 💝
             </span>
-          </div>
-          <span className="border border-dashed border-orange-500 text-orange-500 text-[9.5px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-orange-50/50 flex items-center gap-1 shadow-sm shrink-0">
-            Special Touch 💝
-          </span>
-        </label>
+          </label>
+        )}
 
         {/* Quantity Selector + Buy Now CTA */}
         <div className="mt-4 flex flex-col gap-1.5">
@@ -456,9 +471,29 @@ export default function ProductDetailActions({ product, selectedColor = null }: 
           </div>
         </div>
 
+        {/* Gift wrap custom card */}
+        {product.gift_wrap_enabled !== false && (
+          <label className="flex items-center justify-between bg-white border border-dashed border-gold/40 hover:border-gold/80 rounded-xl p-2.5 cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={giftWrap}
+                onChange={(e) => setGiftWrap(e.target.checked)}
+                className="rounded border-gold/30 text-gold focus:ring-gold bg-white h-4 w-4 cursor-pointer"
+              />
+              <span className="text-[12px] font-extrabold text-ink/90 flex items-center gap-1.5">
+                🎁 Make it a Gift Wrap (+ ₹{product.gift_wrap_price != null ? product.gift_wrap_price : 100})
+              </span>
+            </div>
+            <span className="border border-dashed border-gold text-gold text-[9.5px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-gold/5 flex items-center gap-1 shadow-sm shrink-0">
+              Special Touch 💝
+            </span>
+          </label>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3">
           <button
-            onClick={handleAdd}
+            onClick={() => handleAdd()}
             disabled={(product.variants.length > 0 && !selectedVariant) || (selectedVariant ? selectedVariant.stock_quantity <= 0 : false)}
             className="w-full py-3.5 px-4 border-2 border-gold/30 hover:border-gold text-gold font-body font-bold rounded-full hover:bg-gold/10 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >

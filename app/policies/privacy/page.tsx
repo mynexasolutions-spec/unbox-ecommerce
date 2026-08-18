@@ -41,7 +41,7 @@ export default async function PrivacyPolicy() {
           heading: "Sharing Your Personal Information",
           content: (
             <p>
-              We share your Personal Information with service providers to help us provide our services and fulfill our contracts with you, as described above. For example, we use Razorpay for secure payment processing.
+              We share your Personal Information with service providers to help us provide our services and fulfill our contracts with you, as described above. For example, we use a trusted third-party payment gateway for secure payment processing.
             </p>
           ),
         },
