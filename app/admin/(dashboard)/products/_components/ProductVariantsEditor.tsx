@@ -12,6 +12,8 @@ type Variant = {
   original_price: number | null
   stock_quantity: number
   is_active: boolean
+  sku?: string | null
+  weight_kg?: number | null
 }
 
 type BulkVariantForm = {
@@ -21,6 +23,8 @@ type BulkVariantForm = {
   original_price: string
   stock_quantity: string
   is_active: boolean
+  sku: string
+  weight_kg: string
 }
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -81,6 +85,8 @@ export function ProductVariantsEditor({
     original_price: '',
     stock_quantity: '0',
     is_active: true,
+    sku: '',
+    weight_kg: '0.5',
   })
 
   // Bulk Add Form State
@@ -94,7 +100,9 @@ export function ProductVariantsEditor({
       price: '',
       original_price: '',
       stock_quantity: '0',
-      is_active: true
+      is_active: true,
+      sku: '',
+      weight_kg: '0.5'
     })))
     setIsAdding(true)
     setEditingId(null)
@@ -128,7 +136,9 @@ export function ProductVariantsEditor({
           price: tpl.price,
           original_price: tpl.original_price,
           stock_quantity: tpl.stock_quantity,
-          is_active: tpl.is_active
+          is_active: tpl.is_active,
+          sku: '',
+          weight_kg: tpl.weight_kg || '0.5'
         })
       })
     })
@@ -157,7 +167,9 @@ export function ProductVariantsEditor({
       price: '',
       original_price: '',
       stock_quantity: '0',
-      is_active: true
+      is_active: true,
+      sku: '',
+      weight_kg: '0.5'
     }])
   }
 
@@ -176,6 +188,8 @@ export function ProductVariantsEditor({
       original_price: '',
       stock_quantity: '0',
       is_active: true,
+      sku: '',
+      weight_kg: '0.5',
     })
     setBulkData([])
     setIsAdding(false)
@@ -189,6 +203,8 @@ export function ProductVariantsEditor({
       original_price: variant.original_price ? variant.original_price.toString() : '',
       stock_quantity: variant.stock_quantity.toString(),
       is_active: variant.is_active,
+      sku: variant.sku || '',
+      weight_kg: variant.weight_kg != null ? variant.weight_kg.toString() : '0.5',
     })
     setEditingId(variant.id)
     setIsAdding(false)
@@ -212,6 +228,8 @@ export function ProductVariantsEditor({
       if (formData.original_price) fd.append('original_price', formData.original_price)
       fd.append('stock_quantity', formData.stock_quantity)
       if (formData.is_active) fd.append('is_active', 'on')
+      if (formData.sku) fd.append('sku', formData.sku)
+      fd.append('weight_kg', formData.weight_kg || '0.5')
 
       if (editingId) {
         fd.append('id', editingId)
@@ -238,7 +256,9 @@ export function ProductVariantsEditor({
         price: parseFloat(r.price),
         original_price: r.original_price ? parseFloat(r.original_price) : null,
         stock_quantity: parseInt(r.stock_quantity || '0', 10),
-        is_active: r.is_active
+        is_active: r.is_active,
+        sku: r.sku || null,
+        weight_kg: r.weight_kg ? parseFloat(r.weight_kg) : 0.5,
       }))
       
       await bulkCreateProductVariants(productId, formattedVariants)
@@ -355,6 +375,28 @@ export function ProductVariantsEditor({
                 className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1">SKU</label>
+              <input
+                type="text"
+                value={formData.sku}
+                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
+                placeholder="e.g. USOC-STITCH-M"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1">Weight (kg)</label>
+              <input
+                required
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.weight_kg}
+                onChange={(e) => setFormData({ ...formData, weight_kg: e.target.value })}
+                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
+              />
+            </div>
             <div className="md:col-span-5 flex items-center justify-between mt-2">
               <label className="flex items-center cursor-pointer">
                 <input
@@ -425,11 +467,13 @@ export function ProductVariantsEditor({
           <div className="space-y-3">
             {/* Headers */}
             <div className="hidden md:grid grid-cols-12 gap-3 px-2">
-              <div className="col-span-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">Size Name</div>
+              <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Size Name</div>
               <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Price (₹)*</div>
               <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Old Price</div>
-              <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Stock*</div>
-              <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider text-center">Active</div>
+              <div className="col-span-1 text-xs font-semibold text-gray-600 uppercase tracking-wider">Stock*</div>
+              <div className="col-span-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">SKU</div>
+              <div className="col-span-1 text-xs font-semibold text-gray-600 uppercase tracking-wider">Wt (kg)</div>
+              <div className="col-span-1 text-xs font-semibold text-gray-600 uppercase tracking-wider text-center">Active</div>
               <div className="col-span-1"></div>
             </div>
 
@@ -447,7 +491,7 @@ export function ProductVariantsEditor({
               return nameLower.includes(activeTab.toLowerCase().trim())
             }).map((row) => (
               <div key={row.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-white p-3 md:p-2 rounded-lg border border-gray-200 shadow-sm items-center">
-                <div className="md:col-span-3">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-medium text-gray-500 md:hidden mb-1">Size Name</label>
                   <input
                     type="text"
@@ -481,7 +525,7 @@ export function ProductVariantsEditor({
                     placeholder="Optional"
                   />
                 </div>
-                <div className="md:col-span-2">
+                <div className="md:col-span-1">
                   <label className="block text-xs font-medium text-gray-500 md:hidden mb-1">Stock</label>
                   <input
                     type="number"
@@ -491,7 +535,28 @@ export function ProductVariantsEditor({
                     className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
                   />
                 </div>
-                <div className="md:col-span-2 flex justify-start md:justify-center items-center mt-2 md:mt-0">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-gray-500 md:hidden mb-1">SKU</label>
+                  <input
+                    type="text"
+                    value={row.sku}
+                    onChange={(e) => updateBulkRow(row.id, 'sku', e.target.value)}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
+                    placeholder="Optional"
+                  />
+                </div>
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-medium text-gray-500 md:hidden mb-1">Weight (kg)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={row.weight_kg}
+                    onChange={(e) => updateBulkRow(row.id, 'weight_kg', e.target.value)}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border"
+                  />
+                </div>
+                <div className="md:col-span-1 flex justify-start md:justify-center items-center mt-2 md:mt-0">
                   <label className="flex items-center cursor-pointer">
                     <input
                       type="checkbox"
@@ -546,6 +611,8 @@ export function ProductVariantsEditor({
                   <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Size</th>
                   <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Price</th>
                   <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Stock</th>
+                  <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">SKU</th>
+                  <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Weight</th>
                   <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
                   <th className="relative py-3.5 pl-3 pr-4 sm:pr-6"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -566,6 +633,12 @@ export function ProductVariantsEditor({
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">
                       {variant.stock_quantity}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-4 text-xs text-gray-500 font-mono">
+                      {variant.sku || '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      {variant.weight_kg != null ? `${variant.weight_kg} kg` : '—'}
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                       {variant.is_active ? (

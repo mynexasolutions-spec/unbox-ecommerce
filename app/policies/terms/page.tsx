@@ -1,6 +1,5 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { PolicyPage } from "@/components/PolicyPage";
+import { SITE } from "@/lib/data";
 
 export const metadata = {
   title: 'Terms & Conditions | Unbox Society',
@@ -8,45 +7,44 @@ export const metadata = {
 
 export default function TermsConditions() {
   return (
-    <>
-      <Header />
-      <main className="overflow-x-hidden bg-cream min-h-screen flex flex-col">
-        
-        <div className="flex-1 max-w-3xl mx-auto w-full px-5 py-16 md:py-24">
-          <h1 className="font-display font-semibold text-3xl md:text-4xl text-ink mb-8">Terms & Conditions</h1>
-          
-          <div className="prose prose-emerald prose-sm md:prose-base text-ink/80 max-w-none space-y-6">
-            <p>Last updated: {new Date().toLocaleDateString('en-IN')}</p>
-            
-            <p>
-              Welcome to Unbox Society. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
-            </p>
-
-            <h3 className="font-display font-semibold text-xl text-ink mt-8 mb-4">1. Online Store Terms</h3>
+    <PolicyPage
+      eyebrow="Terms of Use"
+      title="Terms & Conditions"
+      intro={`Welcome to ${SITE.name}. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.`}
+      sections={[
+        {
+          heading: "Online Store Terms",
+          content: (
             <p>
               By agreeing to these Terms of Service, you represent that you are at least the age of majority in your state or province of residence. You may not use our products for any illegal or unauthorized purpose.
             </p>
-
-            <h3 className="font-display font-semibold text-xl text-ink mt-8 mb-4">2. Products or Services</h3>
+          ),
+        },
+        {
+          heading: "Products or Services",
+          content: (
             <p>
-              Certain products or services may be available exclusively online through the website. These products or services may have limited quantities and are subject to return or exchange only according to our Return Policy. We have made every effort to display as accurately as possible the colors and images of our products.
+              Certain products or services may be available exclusively online through the website. These products or services may have limited quantities and are subject to return or exchange only according to our Refund &amp; Exchange Policy. We have made every effort to display as accurately as possible the colors and images of our products.
             </p>
-
-            <h3 className="font-display font-semibold text-xl text-ink mt-8 mb-4">3. Accuracy of Billing and Account Information</h3>
+          ),
+        },
+        {
+          heading: "Accuracy of Billing and Account Information",
+          content: (
             <p>
-              We reserve the right to refuse any order you place with us. We may, in our sole discretion, limit or cancel quantities purchased per person, per household or per order. 
+              We reserve the right to refuse any order you place with us. We may, in our sole discretion, limit or cancel quantities purchased per person, per household or per order.
             </p>
-
-            <h3 className="font-display font-semibold text-xl text-ink mt-8 mb-4">4. Payment Terms</h3>
+          ),
+        },
+        {
+          heading: "Payment Terms",
+          content: (
             <p>
-              We use Razorpay as our primary payment gateway. By making a purchase, you agree to Razorpay's terms of service regarding payment processing. Prices for our products are subject to change without notice.
+              We use Razorpay as our primary payment gateway. By making a purchase, you agree to Razorpay&apos;s terms of service regarding payment processing. Prices for our products are subject to change without notice.
             </p>
-          </div>
-        </div>
-
-        <Footer />
-        <FloatingWhatsApp />
-      </main>
-    </>
+          ),
+        },
+      ]}
+    />
   );
 }

@@ -174,9 +174,9 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
     }
   }
 
-  const onlineDiscountPercent = shipping.online_discount ?? 0
+  const onlineDiscountFlat = shipping.online_discount ?? 0
   const onlineDiscountAmount = paymentMethod === 'Online Payment (Razorpay)'
-    ? Math.round((subtotal * onlineDiscountPercent) / 100)
+    ? Math.min(subtotal, onlineDiscountFlat)
     : 0
 
   const grandTotal = Math.max(0, subtotal + shippingFee + codFee - discount - onlineDiscountAmount)
@@ -577,7 +577,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
                   className="sr-only"
                 />
                 <span className="font-bold text-ink text-sm">
-                  Online Payment {shipping.online_discount ? `(${shipping.online_discount}% Off)` : ''}
+                  Online Payment {shipping.online_discount ? `(₹${shipping.online_discount} Off)` : ''}
                 </span>
                 <span className="text-xs text-ink/50 mt-1">Pay securely via UPI, Cards, or Netbanking.</span>
               </label>
@@ -684,7 +684,7 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
             )}
             {onlineDiscountAmount > 0 && (
               <div className="flex justify-between text-xs text-emerald font-semibold">
-                <span>Online Payment Discount ({onlineDiscountPercent}%)</span>
+                <span>Prepaid Order Discount</span>
                 <span>-₹{onlineDiscountAmount.toLocaleString('en-IN')}</span>
               </div>
             )}

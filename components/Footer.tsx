@@ -109,6 +109,16 @@ export default function Footer() {
                 </li>
               ))}
               <li>
+                <a href="/policies/refund" className="text-ink/75 hover:text-gold transition-colors duration-200">
+                  Refund &amp; Exchange Policy
+                </a>
+              </li>
+              <li>
+                <a href="/policies/shipping" className="text-ink/75 hover:text-gold transition-colors duration-200">
+                  Shipping Policy
+                </a>
+              </li>
+              <li>
                 <a href="/policies/privacy" className="text-ink/75 hover:text-gold transition-colors duration-200">
                   Privacy Policy
                 </a>

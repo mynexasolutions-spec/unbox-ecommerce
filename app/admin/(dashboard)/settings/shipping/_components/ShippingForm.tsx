@@ -100,8 +100,11 @@ export default function ShippingForm({ initialShipping }: { initialShipping: any
 
       <div>
         <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-          Online Payment Discount (%)
+          Prepaid Order Discount (₹)
         </label>
+        <p className="text-xs text-stone-500 mb-1.5">
+          Flat amount off, shown to customers as "On prepaid order get ₹{initialShipping.online_discount ?? 0} off". Applies only when they pay online (not COD).
+        </p>
         <div className="relative">
           <input
             type="number"
@@ -109,7 +112,6 @@ export default function ShippingForm({ initialShipping }: { initialShipping: any
             defaultValue={initialShipping.online_discount ?? 0}
             required
             min="0"
-            max="100"
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-teal-700/40 focus:border-teal-700 transition-all"
           />
           <CircleDollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-stone-400" />

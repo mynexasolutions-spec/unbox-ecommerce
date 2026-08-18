@@ -87,12 +87,12 @@ export async function createOrder(addressId: string, paymentMethod: string, cart
   const flatRate = Number(shippingSettings.flat_rate ?? 99)
   const freeThreshold = Number(shippingSettings.free_threshold ?? 1999)
   const codCharge = Number(shippingSettings.cod_charge ?? 50)
-  const onlineDiscountPercent = Number(shippingSettings.online_discount ?? 0)
+  const onlineDiscountFlat = Number(shippingSettings.online_discount ?? 0)
 
   const shipping_cost = subtotal >= freeThreshold ? 0 : flatRate
   const cod_cost = paymentMethod === 'COD' ? codCharge : 0
   const online_discount_amount = paymentMethod === 'RAZORPAY'
-    ? Math.round((subtotal * onlineDiscountPercent) / 100)
+    ? Math.min(subtotal, onlineDiscountFlat)
     : 0
   const total_amount = subtotal + shipping_cost + cod_cost - online_discount_amount
 

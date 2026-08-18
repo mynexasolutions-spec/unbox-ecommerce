@@ -400,6 +400,8 @@ export async function createProductVariant(
   const originalPrice = formData.get('original_price') as string
   const stockQuantity = formData.get('stock_quantity') as string
   const isActive = formData.get('is_active') === 'on'
+  const sku = formData.get('sku') as string
+  const weightKg = formData.get('weight_kg') as string
 
   if (!productId || !variantName || !price) {
     return { error: 'Product ID, Variant Name, and Price are required' }
@@ -412,6 +414,8 @@ export async function createProductVariant(
     original_price: originalPrice ? parseFloat(originalPrice) : null,
     stock_quantity: parseInt(stockQuantity || '0', 10),
     is_active: isActive,
+    sku: sku || null,
+    weight_kg: weightKg ? parseFloat(weightKg) : 0.5,
   })
 
   if (error) {
@@ -430,6 +434,8 @@ export async function bulkCreateProductVariants(
     original_price: number | null
     stock_quantity: number
     is_active: boolean
+    sku?: string | null
+    weight_kg?: number | null
   }[]
 ): Promise<ActionResult> {
   const supabase = await createClient()
@@ -440,7 +446,8 @@ export async function bulkCreateProductVariants(
 
   const rows = variants.map(v => ({
     product_id: productId,
-    ...v
+    ...v,
+    weight_kg: v.weight_kg ?? 0.5,
   }))
 
   const { error } = await supabase.from('product_variants').insert(rows)
@@ -466,6 +473,8 @@ export async function updateProductVariant(
   const originalPrice = formData.get('original_price') as string
   const stockQuantity = formData.get('stock_quantity') as string
   const isActive = formData.get('is_active') === 'on'
+  const sku = formData.get('sku') as string
+  const weightKg = formData.get('weight_kg') as string
 
   if (!id || !variantName || !price) {
     return { error: 'Variant ID, Name, and Price are required' }
@@ -479,6 +488,8 @@ export async function updateProductVariant(
       original_price: originalPrice ? parseFloat(originalPrice) : null,
       stock_quantity: parseInt(stockQuantity || '0', 10),
       is_active: isActive,
+      sku: sku || null,
+      weight_kg: weightKg ? parseFloat(weightKg) : 0.5,
     })
     .eq('id', id)
 
