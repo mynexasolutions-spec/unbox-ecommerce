@@ -22,7 +22,7 @@ export default async function CheckoutPage() {
       <Header />
       <main className="min-h-screen bg-cream pt-28 pb-16 md:pt-36 md:pb-24">
         <div className="max-w-wrap mx-auto px-5 md:px-8">
-          <CheckoutForm shipping={shipping} isLoggedIn={!!user} hasCoupons={hasCoupons} />
+          <CheckoutForm shipping={shipping} hasCoupons={hasCoupons} isLoggedIn={!!user} />
         </div>
       </main>
       <Footer />

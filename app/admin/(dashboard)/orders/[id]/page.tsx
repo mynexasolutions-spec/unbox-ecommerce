@@ -103,9 +103,11 @@ export default async function AdminOrderDetailsPage({
                 Customer
               </h3>
               <div className="space-y-2 text-sm">
-                <p className="font-medium text-stone-900">{order.profiles?.full_name || 'Guest'}</p>
-                <p className="text-stone-600">{order.profiles?.email}</p>
-                {order.profiles?.phone && <p className="text-stone-600">{order.profiles.phone}</p>}
+                <p className="font-medium text-stone-900">{order.profiles?.full_name || order.guest_name || 'Guest'}</p>
+                <p className="text-stone-600">{order.profiles?.email || order.guest_email}</p>
+                {(order.profiles?.phone || order.guest_phone) && (
+                  <p className="text-stone-600">{order.profiles?.phone || order.guest_phone}</p>
+                )}
               </div>
             </div>
 

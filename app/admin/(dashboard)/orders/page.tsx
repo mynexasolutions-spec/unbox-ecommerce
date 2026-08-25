@@ -131,8 +131,10 @@ export default async function AdminOrdersPage({
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col">
-                        <span className="font-medium text-stone-900">{order.profiles?.full_name || 'Guest'}</span>
-                        <span className="text-xs text-stone-500">{order.profiles?.email}</span>
+                        <span className="font-medium text-stone-900">
+                          {order.profiles?.full_name || order.guest_name || 'Guest'}
+                        </span>
+                        <span className="text-xs text-stone-500">{order.profiles?.email || order.guest_email}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
