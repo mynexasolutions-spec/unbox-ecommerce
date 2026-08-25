@@ -53,11 +53,25 @@ export async function POST(request: Request) {
   try {
     payload = await request.json()
   } catch {
+    console.error('[shiprocket-webhook] Invalid JSON body')
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const externalOrderId = payload.fastrr_order_id || payload.platform_order_id || payload.order_id
+  console.log('[shiprocket-webhook] Received:', JSON.stringify({
+    order_id: payload.order_id,
+    platform_order_id: payload.platform_order_id,
+    fastrr_order_id: payload.fastrr_order_id,
+    status: payload.status,
+    payment_type: payload.payment_type,
+    total_amount_payable: payload.total_amount_payable,
+  }))
+
+  // `order_id` / `platform_order_id` are the same Mongo-style id Shiprocket appends as
+  // the `oid` query param on redirect_url and expects back in Order/Details — prioritize
+  // it over the numeric `fastrr_order_id` so /order-confirmation can look orders up by oid.
+  const externalOrderId = payload.order_id || payload.platform_order_id || payload.fastrr_order_id
   if (!externalOrderId) {
+    console.error('[shiprocket-webhook] Missing order_id in payload:', JSON.stringify(payload))
     return Response.json({ error: 'Missing order_id' }, { status: 400 })
   }
 
@@ -71,6 +85,7 @@ export async function POST(request: Request) {
     .maybeSingle()
 
   if (existing) {
+    console.log(`[shiprocket-webhook] Duplicate delivery for ${externalOrderId}, already have order ${existing.order_number}`)
     return Response.json({ success: true, order_id: existing.id, order_number: existing.order_number })
   }
 
@@ -100,6 +115,7 @@ export async function POST(request: Request) {
     .single()
 
   if (addressError) {
+    console.error(`[shiprocket-webhook] Address insert failed for ${externalOrderId}:`, addressError.message)
     return Response.json({ error: `Failed to save address: ${addressError.message}` }, { status: 500 })
   }
 
@@ -179,6 +195,7 @@ export async function POST(request: Request) {
     .single()
 
   if (orderError) {
+    console.error(`[shiprocket-webhook] Order insert failed for ${externalOrderId}:`, orderError.message)
     return Response.json({ error: `Failed to create order: ${orderError.message}` }, { status: 500 })
   }
 
@@ -189,6 +206,7 @@ export async function POST(request: Request) {
       .insert(orderItems.map((item) => ({ ...item, order_id: order.id })))
 
     if (itemsError) {
+      console.error(`[shiprocket-webhook] Order ${order.order_number} created but order_items insert failed:`, itemsError.message)
       return Response.json({ error: `Order created but failed to save items: ${itemsError.message}` }, { status: 500 })
     }
   }
@@ -204,5 +222,6 @@ export async function POST(request: Request) {
       .eq('id', item.variant_id)
   }
 
+  console.log(`[shiprocket-webhook] Order ${order.order_number} created successfully for external_order_id ${externalOrderId}`)
   return Response.json({ success: true, order_id: order.id, order_number: order.order_number })
 }

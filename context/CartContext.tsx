@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 export type CartItem = {
   cartItemId: string
@@ -58,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart])
 
-  const addToCart = (item: Omit<CartItem, 'quantity' | 'cartItemId'>, options?: { openDrawer?: boolean }) => {
+  const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'cartItemId'>, options?: { openDrawer?: boolean }) => {
     const cartItemId = `${item.id}-${item.variant_id || 'default'}`
     setCart((prev) => {
       const existing = prev.find((i) => i.cartItemId === cartItemId)
@@ -72,13 +72,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (options?.openDrawer !== false) {
       setIsCartOpen(true)
     }
-  }
+  }, [])
 
-  const removeFromCart = (cartItemId: string) => {
+  const removeFromCart = useCallback((cartItemId: string) => {
     setCart((prev) => prev.filter((i) => i.cartItemId !== cartItemId))
-  }
+  }, [])
 
-  const updateQuantity = (cartItemId: string, quantity: number) => {
+  const updateQuantity = useCallback((cartItemId: string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(cartItemId)
       return
@@ -86,11 +86,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart((prev) =>
       prev.map((i) => (i.cartItemId === cartItemId ? { ...i, quantity } : i))
     )
-  }
+  }, [removeFromCart])
 
-  const clearCart = () => {
-    setCart([])
-  }
+  const clearCart = useCallback(() => {
+    setCart((prev) => (prev.length === 0 ? prev : []))
+  }, [])
+
+  const openCart = useCallback(() => setIsCartOpen(true), [])
+  const closeCart = useCallback(() => setIsCartOpen(false), [])
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0)
   const cartTotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0)
@@ -106,8 +109,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cartCount,
         cartTotal,
         isCartOpen,
-        openCart: () => setIsCartOpen(true),
-        closeCart: () => setIsCartOpen(false),
+        openCart,
+        closeCart,
       }}
     >
       {children}

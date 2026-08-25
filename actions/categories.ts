@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { syncCategoryToShiprocket } from '@/lib/shiprocket-catalog-sync'
 
 export type ActionResult = {
   error?: string
@@ -52,6 +53,8 @@ export async function createCategory(
     return { error: error.message }
   }
 
+  await syncCategoryToShiprocket(slug)
+
   revalidatePath('/admin/categories')
   redirect('/admin/categories')
 }
@@ -92,6 +95,8 @@ export async function updateCategory(
     return { error: error.message }
   }
 
+  await syncCategoryToShiprocket(id)
+
   revalidatePath('/admin/categories')
   redirect('/admin/categories')
 }
@@ -123,6 +128,8 @@ export async function toggleCategoryStatus(
   if (error) {
     return { error: error.message }
   }
+
+  await syncCategoryToShiprocket(id)
 
   revalidatePath('/admin/categories')
   return { success: true }

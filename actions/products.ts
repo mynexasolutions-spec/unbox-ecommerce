@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { syncProductToShiprocket } from '@/lib/shiprocket-catalog-sync'
 
 export type ActionResult = {
   error?: string
@@ -126,6 +127,8 @@ export async function createProduct(
     return { error: error.message }
   }
 
+  await syncProductToShiprocket(product.id)
+
   revalidatePath('/admin/products')
   redirect(`/admin/products/${product.id}/edit`)
 }
@@ -217,6 +220,8 @@ export async function updateProduct(
     }
     return { error: error.message }
   }
+
+  await syncProductToShiprocket(id)
 
   revalidatePath('/admin/products')
   revalidatePath(`/admin/products/${id}/edit`)
@@ -501,6 +506,8 @@ export async function createProductVariant(
     return { error: error.message }
   }
 
+  await syncProductToShiprocket(productId)
+
   revalidatePath(`/admin/products/${productId}/edit`)
   return { success: true }
 }
@@ -534,6 +541,8 @@ export async function bulkCreateProductVariants(
   if (error) {
     return { error: error.message }
   }
+
+  await syncProductToShiprocket(productId)
 
   revalidatePath(`/admin/products/${productId}/edit`)
   return { success: true }
@@ -576,6 +585,8 @@ export async function updateProductVariant(
     return { error: error.message }
   }
 
+  await syncProductToShiprocket(productId)
+
   revalidatePath(`/admin/products/${productId}/edit`)
   return { success: true }
 }
@@ -591,6 +602,8 @@ export async function deleteProductVariant(
   if (error) {
     return { error: error.message }
   }
+
+  await syncProductToShiprocket(productId)
 
   revalidatePath(`/admin/products/${productId}/edit`)
   return { success: true }

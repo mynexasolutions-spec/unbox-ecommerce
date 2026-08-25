@@ -1,17 +1,41 @@
 "use client"
 
-import React, { useState, useEffect, useTransition } from 'react'
+import React, { useState, useEffect, useRef, useTransition } from 'react'
 import { useCart } from '@/context/CartContext'
 import { useToast } from '@/context/ToastContext'
 import { validateCoupon } from '@/actions/admin/coupons'
-import { processCheckout, verifyRazorpayPayment } from '@/actions/checkout'
+import { processCheckout } from '@/actions/checkout'
+import { createShiprocketCheckoutToken } from '@/actions/shiprocket-checkout'
 import { sendEmailOtp, verifyEmailOtp } from '@/actions/auth'
-import { SITE } from '@/lib/data'
 import { Truck, Tag, CreditCard, ShoppingBag, ShieldCheck, CheckCircle2, Lock, Eye, EyeOff, Plus, Minus, X, Loader2, Zap } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import Script from 'next/script'
 import { createClient } from '@/lib/supabase/client'
+
+// Shiprocket Custom Checkout — hosted checkout launched via HeadlessCheckout.addToCart
+// when "Online Payment" is selected and the form is submitted.
+declare global {
+  interface Window {
+    HeadlessCheckout?: {
+      addToCart: (
+        event: Event,
+        token: string,
+        options: { fallbackUrl: string; isInitiatedFromApp?: boolean }
+      ) => void
+    }
+  }
+}
+
+// Shiprocket's checkout script reads this hidden input to know which storefront
+// domain the checkout was launched from — required per their integration guide.
+const SELLER_DOMAIN = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.unboxsociety.in').hostname
+  } catch {
+    return 'www.unboxsociety.in'
+  }
+})()
 
 type ShippingSettings = {
   flat_rate: number
@@ -27,6 +51,18 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   const { cart, cartTotal, clearCart, updateQuantity, removeFromCart } = useCart()
   const { showToast } = useToast()
   const [pending, startTransition] = useTransition()
+  const submitEventRef = useRef<Event | null>(null)
+
+  // Shiprocket's hosted checkout stylesheet — loaded once, alongside the shopify.js
+  // <Script> tag already rendered further down in the form.
+  useEffect(() => {
+    const href = 'https://checkout-ui.shiprocket.com/assets/styles/shopify.css'
+    if (document.head.querySelector(`link[href="${href}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    document.head.appendChild(link)
+  }, [])
 
   // Shipping Address Form State
   const [profile, setProfile] = useState({
@@ -247,84 +283,75 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
     }
   }
 
-  const handleRazorpayPayment = async (orderData: any, addressString: string) => {
-    const options = {
-      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, // Enter the Key ID generated from the Dashboard
-      amount: orderData.amount,
-      currency: "INR",
-      name: SITE.name,
-      description: "Order Payment",
-      order_id: orderData.razorpayOrderId,
-      handler: async function (response: any) {
-        const verifyRes = await verifyRazorpayPayment(
-          response.razorpay_payment_id,
-          response.razorpay_order_id,
-          response.razorpay_signature,
-          orderData.orderId
-        )
-        if (verifyRes.success) {
-          setPlacedOrder({
-            order_number: orderData.orderNumber,
-            id: orderData.orderId,
-            total: grandTotal,
-            items: [...cart],
-            shippingAddress: addressString,
-            discountAmount: onlineDiscountAmount
-          })
-          clearCart()
-        } else {
-          showToast('Payment verification failed. Please contact support.', 'error')
-        }
-      },
-      prefill: {
-        name: profile.fullName,
-        contact: profile.phone,
-      },
-      theme: {
-        color: "#D4AF37" // Primary gold
-      }
-    };
-    
-    // @ts-ignore
-    const rzp1 = new window.Razorpay(options);
-    rzp1.on('payment.failed', function (response: any){
-        showToast("Payment failed! Reason: " + response.error.description, "error");
-    });
-    rzp1.open();
+  // "Online Payment" now launches Shiprocket's hosted checkout gateway instead of
+  // collecting payment in-page. Shiprocket creates the order on their end and our
+  // existing webhook (app/api/shiprocket/order-webhook) records it once paid.
+  const handleShiprocketCheckout = async () => {
+    if (!window.HeadlessCheckout) {
+      showToast('Payment gateway is still loading, please try again in a moment.', 'error')
+      return
+    }
+
+    const items = cart.map((item) => ({
+      variantId: item.variant_id || item.cartItemId,
+      productId: item.id,
+      quantity: item.quantity,
+      price: item.price + (item.giftWrap ? item.giftWrapFee ?? 0 : 0),
+      name: item.name,
+      imageUrl: item.image_url,
+    }))
+
+    const redirectUrl = `${window.location.origin}/order-confirmation`
+    const coupon = activeCoupon ? { code: activeCoupon.code, amount: discount } : null
+
+    const res = await createShiprocketCheckoutToken(items, redirectUrl, coupon)
+
+    if (!res.success || !res.token) {
+      showToast(res.error || 'Failed to start payment. Please try again.', 'error')
+      return
+    }
+
+    localStorage.setItem('gulshan-customer-profile', JSON.stringify(profile))
+
+    window.HeadlessCheckout.addToCart(submitEventRef.current || new Event('submit'), res.token, {
+      fallbackUrl: `${window.location.origin}/checkout`,
+      isInitiatedFromApp: false,
+    })
   }
 
   // Execute checkout and place order
   const executeOrderPlacement = async () => {
+    if (paymentMethod === 'Online Payment') {
+      await handleShiprocketCheckout()
+      return
+    }
+
     const addressString = `${profile.street}, ${profile.city}, ${profile.state} - ${profile.zipCode}`
-    const method = paymentMethod === 'Online Payment' ? 'RAZORPAY' : 'COD'
 
     // Save profile to localstorage on order place
     localStorage.setItem('gulshan-customer-profile', JSON.stringify(profile))
 
-    const res: any = await processCheckout(profile, cart, method)
+    const res: any = await processCheckout(profile, cart, 'COD')
 
     if (!res.success) {
       showToast(res.error || 'Failed to place order.', 'error')
     } else {
-      if (res.isRazorpay) {
-        handleRazorpayPayment(res, addressString)
-      } else {
-        setPlacedOrder({
-          order_number: res.order_number,
-          id: res.orderId,
-          total: grandTotal,
-          items: [...cart],
-          shippingAddress: addressString,
-          discountAmount: onlineDiscountAmount
-        })
-        clearCart()
-      }
+      setPlacedOrder({
+        order_number: res.order_number,
+        id: res.orderId,
+        total: grandTotal,
+        items: [...cart],
+        shippingAddress: addressString,
+        discountAmount: onlineDiscountAmount
+      })
+      clearCart()
     }
   }
 
   // Handle Checkout Submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    submitEventRef.current = e.nativeEvent
     if (cart.length === 0) {
       showToast('Your cart is empty', 'error')
       return
@@ -489,7 +516,9 @@ export default function CheckoutForm({ shipping, isLoggedIn, hasCoupons = false 
   return (
     <>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      <input type="hidden" id="sellerDomain" value={SELLER_DOMAIN} />
+      <Script src="https://checkout-ui.shiprocket.com/assets/js/channels/shopify.js" strategy="lazyOnload" />
+
       {/* Left Column: Shipping Address & Payment Form */}
       <div className="lg:col-span-7 space-y-6">
         <div className="bg-cream-deep rounded-3xl p-6 md:p-8 border border-cream-line shadow-card space-y-6">

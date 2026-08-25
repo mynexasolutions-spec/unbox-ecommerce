@@ -17,9 +17,10 @@ interface ProductFormProps {
   product?: Product
   categories: Category[]
   otherProducts?: OtherProduct[]
+  hasVariants?: boolean
 }
 
-export default function ProductForm({ product, categories, otherProducts = [] }: ProductFormProps) {
+export default function ProductForm({ product, categories, otherProducts = [], hasVariants = false }: ProductFormProps) {
   const isEditing = !!product
   const action = isEditing ? updateProduct : createProduct
 
@@ -117,48 +118,66 @@ export default function ProductForm({ product, categories, otherProducts = [] }:
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* Price */}
-              <div>
-                <label
-                  htmlFor="product-price"
-                  className="block text-sm font-medium text-stone-700 mb-1.5"
-                >
-                  Price (₹) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="product-price"
-                  name="price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  defaultValue={product?.price ?? ''}
-                  placeholder="e.g. 599"
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
-                />
-              </div>
+            {hasVariants ? (
+              <>
+                {/* Price is controlled entirely by variants below — keep submitting the existing values as hidden fields */}
+                <input type="hidden" name="price" value={product?.price ?? 0} />
+                <input type="hidden" name="oldPrice" value={product?.oldPrice ?? ''} />
+                <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                  <span className="mt-0.5">⚠️</span>
+                  <span>
+                    This product has variants, so price is set per size in the{' '}
+                    <a href="#product-variants-section" className="font-semibold underline underline-offset-2 hover:text-amber-900">
+                      Product Variants
+                    </a>{' '}
+                    section further down this page.
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Price */}
+                <div>
+                  <label
+                    htmlFor="product-price"
+                    className="block text-sm font-medium text-stone-700 mb-1.5"
+                  >
+                    Price (₹) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="product-price"
+                    name="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    defaultValue={product?.price ?? ''}
+                    placeholder="e.g. 599"
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                  />
+                </div>
 
-              {/* Old Price */}
-              <div>
-                <label
-                  htmlFor="product-old-price"
-                  className="block text-sm font-medium text-stone-700 mb-1.5"
-                >
-                  Old / Strikethrough Price (₹)
-                </label>
-                <input
-                  id="product-old-price"
-                  name="oldPrice"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  defaultValue={product?.oldPrice ?? ''}
-                  placeholder="Optional — shown crossed out"
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
-                />
+                {/* Old Price */}
+                <div>
+                  <label
+                    htmlFor="product-old-price"
+                    className="block text-sm font-medium text-stone-700 mb-1.5"
+                  >
+                    Old / Strikethrough Price (₹)
+                  </label>
+                  <input
+                    id="product-old-price"
+                    name="oldPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    defaultValue={product?.oldPrice ?? ''}
+                    placeholder="Optional — shown crossed out"
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Short Description */}
             <div>

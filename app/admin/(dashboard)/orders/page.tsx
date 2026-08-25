@@ -1,17 +1,23 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Eye, Search, Filter } from 'lucide-react'
+import { Eye } from 'lucide-react'
+import { OrdersFilters } from './_components/OrdersFilters'
 
 export const metadata = {
   title: 'Orders | Admin Dashboard',
 }
 
-export default async function AdminOrdersPage() {
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string }>
+}) {
+  const { q = '', status = '' } = await searchParams
   const supabase = await createClient()
 
-  // Fetch all orders with user profile info
-  const { data: orders, error: ordersError } = await supabase
+  // Fetch orders with user profile info, filtered by order number / status if provided
+  let query = supabase
     .from('orders')
     .select(`
       *,
@@ -22,6 +28,15 @@ export default async function AdminOrdersPage() {
       order_items ( product_id, product_name )
     `)
     .order('created_at', { ascending: false })
+
+  if (q) {
+    query = query.ilike('order_number', `%${q}%`)
+  }
+  if (status) {
+    query = query.eq('order_status', status)
+  }
+
+  const { data: orders, error: ordersError } = await query
 
   if (ordersError) {
     console.error('Failed to load orders:', ordersError)
@@ -55,21 +70,8 @@ export default async function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Filters & Search (UI Only for now) */}
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-stone-200/60 flex flex-col sm:flex-row gap-4 justify-between items-center">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-          <input 
-            type="text" 
-            placeholder="Search order number..." 
-            className="w-full pl-10 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
-          />
-        </div>
-        <button className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-stone-50 border border-stone-200 text-stone-600 rounded-xl text-sm font-medium hover:bg-stone-100 transition-colors">
-          <Filter className="w-4 h-4" />
-          Filter Options
-        </button>
-      </div>
+      {/* Filters & Search */}
+      <OrdersFilters defaultQuery={q} defaultStatus={status} />
 
       {/* Orders Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-stone-200/60 overflow-hidden">
@@ -91,7 +93,7 @@ export default async function AdminOrdersPage() {
               {!orders || orders.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-12 text-center text-stone-500">
-                    No orders found.
+                    {q || status ? 'No orders match your search/filter.' : 'No orders found.'}
                   </td>
                 </tr>
               ) : (

@@ -76,6 +76,7 @@ export default async function EditProductPage({
         product={productRes.data}
         categories={categoriesRes.data || []}
         otherProducts={otherProductsRes.data || []}
+        hasVariants={(variantsRes.data || []).length > 0}
       />
 
       {/* Additional Info & FAQs only shown when editing */}
@@ -84,7 +85,7 @@ export default async function EditProductPage({
         initialItems={infoRes.data || []}
       />
 
-      <div className="bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+      <div id="product-variants-section" className="bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl scroll-mt-6">
         <ProductVariantsEditor
           productId={id}
           variants={variantsRes.data || []}
