@@ -12,7 +12,8 @@ type Product = {
   images?: string[]
   category_id: string
   badge?: string
-  rating: number
+  rating?: number | null
+  reviewCount?: number
   is_active: boolean
   colorCount?: number
 }

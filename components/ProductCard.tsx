@@ -15,7 +15,8 @@ export interface ProductCardData {
   image_url: string;
   images?: string[];         // full gallery — second used on hover
   badge?: string | null;
-  rating?: number;
+  rating?: number | null;
+  reviewCount?: number;
   colorCount?: number;
 }
 
@@ -23,7 +24,9 @@ function formatINR(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
 }
 
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, reviewCount = 0 }: { rating?: number | null; reviewCount?: number }) {
+  if (!rating || rating <= 0 || !reviewCount || reviewCount <= 0) return null;
+
   const full = Math.floor(rating);
   const half = rating - full >= 0.5;
   return (
@@ -34,6 +37,7 @@ function StarRating({ rating }: { rating: number }) {
         return <Star key={i} className="w-3 h-3 text-gold/30" />;
       })}
       <span className="text-ink/75 font-semibold text-[11.5px] ml-1">({rating.toFixed(1)})</span>
+      <span className="text-ink/50 font-normal text-[10.5px] ml-0.5">({reviewCount})</span>
     </div>
   );
 }
@@ -128,7 +132,7 @@ export default function ProductCard({
           </Link>
 
           <div className="mt-2">
-            <StarRating rating={product.rating || 5} />
+            <StarRating rating={product.rating} reviewCount={product.reviewCount} />
           </div>
 
           {product.colorCount && product.colorCount > 1 && (

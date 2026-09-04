@@ -29,7 +29,10 @@ export default function Header() {
   const [shipping, setShipping] = useState<any>(null);
   const [announcement, setAnnouncement] = useState<string>(DEFAULT_ANNOUNCEMENT);
   const [showBar, setShowBar] = useState(true);
-
+  const [siteInfo, setSiteInfo] = useState<{ email: string; phone: string }>({
+    email: SITE.email,
+    phone: SITE.phone,
+  });
 
   useEffect(() => {
     const supabase = createClient();
@@ -41,6 +44,21 @@ export default function Header() {
         .then(({ data }) => {
           if (data && data.length > 0) {
             setCategories(data);
+          }
+        })
+        .catch(() => {});
+
+      supabase
+        .from("site_settings")
+        .select("key, value")
+        .then(({ data }) => {
+          if (data && data.length > 0) {
+            const map: Record<string, string> = {};
+            data.forEach((row: any) => (map[row.key] = row.value));
+            setSiteInfo({
+              email: map["email"] || SITE.email,
+              phone: map["phone"] || SITE.phone,
+            });
           }
         })
         .catch(() => {});
@@ -486,8 +504,8 @@ export default function Header() {
               </a>
             )}
             <div className="mt-8 mb-8 text-sm text-ink/60 font-body">
-              <p>{SITE.phone}</p>
-              <p className="mt-1">{SITE.email}</p>
+              <p>{siteInfo.phone}</p>
+              <p className="mt-1">{siteInfo.email}</p>
             </div>
           </nav>
         </div>

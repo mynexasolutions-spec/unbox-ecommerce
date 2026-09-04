@@ -37,7 +37,26 @@ export default async function ShopPage({
     productsQuery = productsQuery.eq('is_featured', true);
   }
 
-  const { data: productsData } = await productsQuery;
+  const { data: productsData, error: productsError } = await productsQuery;
+  if (productsError) {
+    console.error("Error fetching products:", productsError);
+  }
+
+  const { data: approvedReviews } = await supabase
+    .from("reviews")
+    .select("product_id, rating")
+    .eq("is_approved", true);
+
+  const reviewsMap: Record<string, { sum: number; count: number }> = {};
+  if (approvedReviews) {
+    approvedReviews.forEach((r: any) => {
+      if (!reviewsMap[r.product_id]) {
+        reviewsMap[r.product_id] = { sum: 0, count: 0 };
+      }
+      reviewsMap[r.product_id].sum += Number(r.rating || 0);
+      reviewsMap[r.product_id].count += 1;
+    });
+  }
 
   const { data: categoriesData } = await supabase
     .from("categories")
@@ -50,19 +69,32 @@ export default async function ShopPage({
     return acc;
   }, {});
 
-  const products = (productsData || []).map((p: any) => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    category_id: p.category_id,
-    image_url: p.product_images?.[0]?.image_url || p.featured_image_url || "/image.png",
-    images: (p.product_images || []).map((img: any) => img.image_url).filter(Boolean),
-    price: p.product_variants?.[0]?.price || p.price || 0,
-    oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined,
-    badge: p.badge,
-    rating: p.rating || 5,
-    colorCount: p.color_group_id ? colorGroupCounts[p.color_group_id] || 1 : 1,
-  }));
+  const products = (productsData || []).map((p: any) => {
+    const revStat = reviewsMap[p.id];
+    let calculatedRating = 0;
+    let computedReviewCount = 0;
+
+    if (revStat && revStat.count > 0) {
+      calculatedRating = Number((revStat.sum / revStat.count).toFixed(1));
+      computedReviewCount = revStat.count;
+    }
+
+    return {
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      category_id: p.category_id,
+      is_active: p.is_active,
+      image_url: p.product_images?.[0]?.image_url || p.featured_image_url || "/image.png",
+      images: (p.product_images || []).map((img: any) => img.image_url).filter(Boolean),
+      price: p.product_variants?.[0]?.price || p.price || 0,
+      oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined,
+      badge: p.badge,
+      rating: calculatedRating,
+      reviewCount: computedReviewCount,
+      colorCount: p.color_group_id ? colorGroupCounts[p.color_group_id] || 1 : 1,
+    };
+  });
 
   const categories = categoriesData || [];
   const selectedCategory = resolvedSearchParams.category || ''

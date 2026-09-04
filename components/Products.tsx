@@ -12,7 +12,8 @@ interface Product {
   image_url: string;
   images?: string[];
   badge?: string;
-  rating?: number;
+  rating?: number | null;
+  reviewCount?: number;
   price: number;
   oldPrice?: number;
   colorCount?: number;

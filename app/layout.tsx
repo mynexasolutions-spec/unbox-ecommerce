@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Fredoka } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { ToastProvider } from "@/context/ToastContext";
+import MetaPixel from "@/components/MetaPixel";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -50,6 +51,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} ${fredoka.variable}`}>
       <body className="font-body bg-cream text-ink antialiased overflow-x-hidden">
+        <MetaPixel />
         <ToastProvider>
           <CartProvider>
             {children}

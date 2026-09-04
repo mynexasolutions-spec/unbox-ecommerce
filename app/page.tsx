@@ -70,17 +70,45 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const formattedProducts = (products || []).map((p: any) => ({
-    id: p.id,
-    name: p.name,
-    category_id: p.category_id,
-    image_url: p.product_images?.[0]?.image_url || p.featured_image_url || "/image.png",
-    images: (p.product_images || []).map((img: any) => img.image_url).filter(Boolean),
-    price: p.product_variants?.[0]?.price || p.price || 0,
-    oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined,
-    badge: p.badge,
-    rating: p.rating || 5,
-  }));
+  const { data: homeApprovedReviews } = await supabase
+    .from("reviews")
+    .select("product_id, rating")
+    .eq("is_approved", true);
+
+  const homeReviewsMap: Record<string, { sum: number; count: number }> = {};
+  if (homeApprovedReviews) {
+    homeApprovedReviews.forEach((r: any) => {
+      if (!homeReviewsMap[r.product_id]) {
+        homeReviewsMap[r.product_id] = { sum: 0, count: 0 };
+      }
+      homeReviewsMap[r.product_id].sum += Number(r.rating || 0);
+      homeReviewsMap[r.product_id].count += 1;
+    });
+  }
+
+  const formattedProducts = (products || []).map((p: any) => {
+    const revStat = homeReviewsMap[p.id];
+    let calculatedRating = 0;
+    let computedReviewCount = 0;
+
+    if (revStat && revStat.count > 0) {
+      calculatedRating = Number((revStat.sum / revStat.count).toFixed(1));
+      computedReviewCount = revStat.count;
+    }
+
+    return {
+      id: p.id,
+      name: p.name,
+      category_id: p.category_id,
+      image_url: p.product_images?.[0]?.image_url || p.featured_image_url || "/image.png",
+      images: (p.product_images || []).map((img: any) => img.image_url).filter(Boolean),
+      price: p.product_variants?.[0]?.price || p.price || 0,
+      oldPrice: p.product_variants?.[0]?.original_price || p.oldPrice || undefined,
+      badge: p.badge,
+      rating: calculatedRating,
+      reviewCount: computedReviewCount,
+    };
+  });
 
   // Fetch active coupons for the prepaid discount banner
   const coupons = await getCoupons();
